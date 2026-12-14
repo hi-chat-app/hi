@@ -748,7 +748,7 @@ $('profForm').onsubmit = async e => {
   const name = $('pfName').value.trim(), bio = $('pfBio').value.trim(), err = $('profErr'), langs = ['日本語']; // 日本のみ
   if (!name) { err.textContent = 'ニックネームを入力してください。'; $('pfName').focus(); return; }
   if (hit(DATING_NG, name + bio) || hit(DATING_WARN, name + bio)) { err.textContent = '出会い・連絡先に関する言葉は使用できません。'; return; }
-  if (!isAdmin && RESERVED.test(name.normalize('NFKC').toLowerCase())) { err.textContent = 'この名前は使用できません。運営・公式とまぎらわしい名前は使えません。'; $('pfName').focus(); return; }
+  if (!isAdmin && RESERVED.test(name.normalize('NFKC').toLowerCase())) { err.textContent = 'この名前は使用できません。'; $('pfName').focus(); return; }
   if (PII.some(re => re.test(name) || re.test(bio))) { err.textContent = '電話番号・メール・住所・学校名などは使用できません。'; return; }
   const row = { name, color: picked('color')[0] || COLORS[0][0], gender: $('pfGender').value, country: '日本',
     langs, ways: picked('way'), likes: picked('like'), bio, last_seen: new Date().toISOString() };
@@ -765,7 +765,7 @@ $('profForm').onsubmit = async e => {
   } else if (!pfPhoto) row.avatar = null;
   const { error } = first ? await sb.from('profiles').insert({ id: me, ...row }) : await sb.from('profiles').update(row).eq('id', me);
   if (btn) btn.disabled = false;
-  if (error) { console.error(error); err.textContent = /reserved_name/.test(error.message || '') ? 'この名前は使用できません。運営・公式とまぎらわしい名前は使えません。' : '保存できませんでした。通信状況を確認して、もう一度お試しください。'; return; }
+  if (error) { console.error(error); err.textContent = /reserved_name/.test(error.message || '') ? 'この名前は使用できません。' : '保存できませんでした。通信状況を確認して、もう一度お試しください。'; return; }
   myProfile = { ...(myProfile || {}), id: me, ...row };
   if ('avatar' in row && oldAvatar && oldAvatar !== row.avatar) sb.storage.from('avatars').remove([oldAvatar]);
   store.photo = pfPhoto?.startsWith('data:image/') ? pfPhoto : null; save();
