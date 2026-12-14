@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1a16" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="hi!">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>hi! — ひまな誰かと、こんにちは。</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+/* VOICE: 短く、言い切る。余白を残す。白と緑だけの静かな画面。
+   IDEA: ひまな誰かに向けて振る「手」。ホームは hi! のロゴと、つながるボタンだけ。
+   PICTURE: 大きな hi! ロゴそのもの。チャットでは会話そのものが主役。
+   COLOUR and TYPE: 白地＋深緑 #176d55＋ほんのり緑の面。BIZ UDPゴシック（端末にあれば端末のものを優先）。
+   LAYOUT: 最大480pxの1カラム。スマホ縦持ち前提、押せる場所はすべて48px以上。 */
+@font-face{font-family:"UD Local";src:local("BIZ UDPGothic"),local("BIZUDPGothic-Regular");font-weight:400}
+@font-face{font-family:"UD Local";src:local("BIZ UDPGothic Bold"),local("BIZUDPGothic-Bold");font-weight:700}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1a16);--ink:light-dark(#183b32,#e6f2ec);--sub:light-dark(#45665b,#a9c4b9);--green:light-dark(#176d55,#5fc29f);--on-green:light-dark(#fff,#062019);--soft:light-dark(#eff6f1,#16291f);--line:light-dark(#d4e3d9,#2c4a3e);--warn:light-dark(#843d37,#f0a29a);--warn-bg:light-dark(#f7efee,#2e1a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:17px}html.large{font-size:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"UD Local","BIZ UDPGothic","BIZ UDGothic",sans-serif;line-height:1.65;overflow-x:clip}
+html.contrast{--ink:light-dark(#000,#fff);--sub:light-dark(#1d1d1d,#eee);--green:light-dark(#084532,#8fe6c6);--line:light-dark(#174f3d,#bfe9d9)}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid #7047bb;outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.shell{max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.view{flex:1;display:flex;flex-direction:column;min-height:0}
+.pill{border:1px solid var(--line);border-radius:14px;min-height:48px;padding:8px 15px;font-weight:700;font-size:.88rem;display:inline-flex;align-items:center;gap:6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:32px}
+.logo{font-size:clamp(5rem,24vw,7.5rem);line-height:.9;font-weight:700;letter-spacing:-.06em;color:var(--green);margin:0 0 6px}
+.hero h1{font-size:1.25rem;font-weight:700;margin:18px 0 38px}
+.primary{width:100%;max-width:340px;min-height:80px;border-radius:24px;background:var(--green);color:var(--on-green);font-weight:700;font-size:1.4rem;transition:transform .15s}
+.primary:active{transform:scale(.98)}
+.hero .pill{margin-top:18px;color:var(--green);min-height:52px;padding:10px 19px;border-radius:16px}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.foot{display:flex;justify-content:center;flex-wrap:wrap;column-gap:18px}
+.r18{display:inline-block;margin:0 0 12px;padding:4px 12px;border-radius:999px;background:var(--warn-bg);color:var(--warn);font-weight:700;font-size:.9rem}.r18.small{display:block;width:fit-content;margin:0 auto 6px;font-size:.78rem}
+.agree{display:flex;gap:10px;align-items:flex-start;margin:16px 0 12px;line-height:1.6;text-align:left}.agree input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--green)}.agree .link{padding:0;font-size:inherit;min-height:0}
+.doc h3{font-size:1rem;margin:16px 0 4px}.doc ul{margin:0 0 8px;padding-left:1.2em}.doc li{margin:2px 0}.doc .meta{margin-top:16px}
+.foot button{min-height:48px;color:var(--sub);text-decoration:underline;text-underline-offset:3px;font-size:.86rem}
+</style>
+<main class="shell">
+<style>
+.gate{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:360px;width:100%;margin:0 auto;padding-bottom:24px}
+.logo.sm{font-size:3.4rem;margin-bottom:18px}
+.gate h2{font-size:1.4rem;margin:0 0 8px}
+.bday{margin:20px 0 0}.bday legend{font-weight:700;margin-bottom:6px}.bday-row{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px}.bday-row label{display:flex;align-items:center;gap:4px}.bday-row select{flex:1;padding:12px 6px;appearance:auto}.bday-row span{flex:none}
+.field{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px;font-size:1rem;background:var(--bg);min-height:52px}
+.err{color:var(--warn);font-size:.88rem;min-height:1.4em;margin:6px 0 10px}
+.gate .primary{max-width:none;min-height:64px;font-size:1.15rem}
+.gate .note{text-align:left}
+</style>
+<section class="view" id="loading">
+  <div class="gate"><div class="logo sm" aria-hidden="true">hi!</div><p id="loadMsg" role="status">つないでいます…</p></div>
+</section>
+
+<section class="view hidden" id="gate">
+  <div class="gate">
+    <div class="logo sm" aria-hidden="true">hi!</div>
+    <h2>はじめに</h2>
+    <p class="r18">18歳未満の方は利用できません</p>
+    <p>hi! は <b>18歳以上</b>の方のためのサービスです。<b>出会い・交際目的での利用はできません。</b></p>
+    <form id="gateForm" novalidate>
+      <fieldset class="bday"><legend>生年月日</legend>
+        <div class="bday-row">
+          <label><select class="field" id="bY" autocomplete="bday-year" aria-label="生まれた年"></select></label>
+          <label><select class="field" id="bM" autocomplete="bday-month" aria-label="生まれた月"></select></label>
+          <label><select class="field" id="bD" autocomplete="bday-day" aria-label="生まれた日"></select></label>
+        </div>
+      </fieldset>
+      <label class="agree"><input type="checkbox" id="gateAgree"> <span><button type="button" class="link" data-doc="terms">利用規約</button>と<button type="button" class="link" data-doc="privacy">プライバシーポリシー</button>に同意します</span></label>
+      <p class="err" id="gateErr" role="alert"></p>
+      <button class="primary">次へ</button>
+    </form>
+    <p class="note">生年月日は年齢確認にのみ使用し、保存しません。</p>
+  </div>
+</section>
+
+<section class="view hidden" id="denied">
+  <div class="gate">
+    <div class="logo sm" aria-hidden="true">hi!</div>
+    <h2>ご利用いただけません</h2>
+    <p>hi! は18歳以上の方を対象としたサービスです。</p>
+    <p class="note">この端末では再入力できません。</p>
+  </div>
+</section>
+
+<style>
+#profile{overflow:auto}
+.prof-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.prof-head h2{margin:0;font-size:1.35rem;flex:1}
+.me-preview{display:flex;align-items:center;gap:14px;margin:4px 0 18px}.photo-acts{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.avatar.lg{width:76px;height:76px}.avatar.xl{width:120px;height:120px;font-size:2.6rem;margin:0 auto 12px}
+.avatar.lg{width:64px;height:64px;font-size:1.6rem}
+fieldset{border:0;padding:0;margin:0 0 20px}
+legend,.flabel{font-weight:700;margin-bottom:8px;display:block}
+.hint{font-weight:400;font-size:.8rem;color:var(--sub);margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:.92rem}
+.chip input:checked+span{background:var(--green);color:var(--on-green);border-color:var(--green)}
+.chip input:checked+span::before{content:"✓ "}
+.chip input:focus-visible+span{outline:3px solid #7047bb;outline-offset:2px}
+.sw span{width:46px;height:46px;padding:0;border:3px solid transparent;border-radius:50%;justify-content:center;color:#fff}
+.sw input:checked+span{border-color:var(--ink)}
+.sw input:checked+span::before{content:"✓";font-weight:700}
+.save{position:sticky;bottom:0;background:var(--bg);padding:8px 0 4px}
+.save .primary{max-width:none;min-height:60px;font-size:1.15rem}
+.pp dt{font-size:.8rem;color:var(--sub)}.pp dd{margin:0 0 12px}.pp mark{background:var(--soft);color:var(--green);font-weight:700;padding:1px 6px;border-radius:6px}
+.avatar.mini{width:30px;height:30px;font-size:.85rem}
+.blist{list-style:none;margin:0 0 8px;padding:0}.blist li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.blist .n{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<section class="view hidden" id="profile">
+  <div class="prof-head"><button class="pill" id="profBack">ホーム</button><h2 id="profTitle">プロフィール</h2></div>
+  <form id="profForm" novalidate>
+    <div class="me-preview"><span class="avatar lg" id="pfAvatar" aria-hidden="true"></span>
+      <div class="photo-acts"><button type="button" class="pill" id="pfPhotoBtn">写真を選択</button><button type="button" class="link hidden" id="pfPhotoDel">写真を削除</button></div>
+    </div>
+    <p class="note" style="text-align:left;margin:-8px 0 18px">ここで設定した内容と写真は、ほかの利用者に表示されます。</p>
+    <label class="flabel" for="pfName">ニックネーム<span class="hint">12文字まで・本名は不可</span></label>
+    <input class="field" id="pfName" maxlength="12" autocomplete="off" style="margin-bottom:20px">
+    <fieldset><legend>アイコンの色<span class="hint">写真を設定しない場合に表示</span></legend><div class="chips" id="pfColor"></div></fieldset>
+    <fieldset><legend>好きな話し方</legend><div class="chips" id="pfWays"></div></fieldset>
+    <fieldset><legend>好きなこと<span class="hint">5つまで</span></legend><div class="chips" id="pfLikes"></div></fieldset>
+    <label class="flabel" for="pfGender">性別</label>
+    <select class="field" id="pfGender" style="margin-bottom:20px"></select>
+    <label class="flabel" for="pfBio">自己紹介<span class="hint">40文字まで</span></label>
+    <input class="field" id="pfBio" maxlength="40" autocomplete="off" placeholder="例：週末はだいたい暇です">
+    <p class="err" id="profErr" role="alert"></p>
+    <div class="save"><button class="primary">保存</button></div>
+  </form>
+</section>
+
+<section class="view hidden" id="home">
+  <div class="top"><button class="pill" id="profileBtn" aria-label="自分のプロフィール"><span class="avatar mini" id="meAvatar" aria-hidden="true"></span><span id="meName"></span></button><button class="pill" id="settingsBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>見やすさ</button></div>
+  <div class="hero">
+    <div class="logo" aria-hidden="true">hi!</div>
+    <h1><span class="sr">hi! </span>ひまな誰かと、こんにちは。</h1>
+    <button class="primary" id="connectBtn">つながる</button>
+    <button class="pill" id="friendsBtn"><svg class="ic" viewBox="0 0 28 28" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M2 24v-3a8 8 0 0 1 16 0v3M19 5a4 4 0 0 1 0 8M21 16a6 6 0 0 1 5 6v2"/></svg><span id="friendsLabel">友達</span></button>
+  </div>
+  <p class="r18 small">18歳未満の利用・出会い目的の利用は禁止</p>
+  <div class="foot"><button id="safetyBtn">安心して使うために</button><button data-doc="terms">利用規約</button><button data-doc="privacy">プライバシー</button><button id="contactBtn">お問い合わせ</button><button id="installBtn" class="hidden">ホーム画面に追加</button></div>
+</section>
+
+<style>
+.list-head{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.list-head h2{margin:0;font-size:1.4rem}
+.cards{display:flex;flex-direction:column;gap:10px;overflow:auto;flex:1}
+.seg{display:flex;gap:8px;margin:-8px 0 14px}.seg .pill[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.adm{border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.adm .top{display:flex;align-items:center;gap:10px}.adm .n{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm .tag{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--warn-bg);color:var(--warn)}.adm .tag.ok{background:var(--soft);color:var(--green)}
+.adm .sub{font-size:.85rem;color:var(--sub);line-height:1.6;word-break:break-word}.adm .acts{display:flex;flex-wrap:wrap;gap:8px}.adm .pill{min-height:40px;font-size:.8rem;width:auto;flex:none}.pill.danger{color:var(--warn);border-color:var(--warn-bg);background:var(--warn-bg)}
+.conv{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;margin-bottom:8px}.conv .c{padding:8px 10px;border-radius:12px;background:var(--soft);font-size:.9rem;line-height:1.5;word-break:break-word}.conv .c.r{background:var(--warn-bg)}.conv .c small{display:block;color:var(--sub);font-size:.72rem}
+.card{display:flex;align-items:center;gap:12px;width:100%;min-height:78px;padding:14px 16px;border-radius:18px;background:var(--soft);text-align:left}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--green);background-size:cover;background-position:center;color:var(--on-green);display:grid;place-items:center;font-weight:700;flex:none}
+.card b,.card small{display:block}.card small{color:var(--sub);font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{color:var(--sub);text-align:center;padding:28px 8px}
+.note{color:var(--sub);font-size:.82rem;text-align:center;margin:14px 0 4px}
+.link{color:var(--green);text-decoration:underline;min-height:44px}
+</style>
+<section class="view hidden" id="friends">
+  <div class="list-head"><button class="pill" id="friendsBack">ホーム</button><h2>友達</h2></div>
+  <div class="cards" id="friendCards"></div>
+  <p class="note" id="blockedNote"></p>
+  <p class="note">会話はサーバーに保存され、当事者の2人だけが閲覧できます。</p>
+</section>
+
+<style>
+.chathead{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.who{flex:1;display:flex;align-items:center;gap:10px;line-height:1.3;text-align:left;min-height:48px;border-radius:14px}.who .avatar{transition:transform .15s}.who:active .avatar{transform:scale(.94)}.who b{display:block}.who small{color:var(--sub);font-size:.8rem;white-space:nowrap}
+.end{background:var(--warn-bg);color:var(--warn);border-radius:14px;min-height:48px;padding:8px 15px;font-weight:700}
+.heartbar{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 6px}
+.heart{width:64px;min-height:56px;border:1.5px solid var(--line);border-radius:20px;color:var(--green);display:grid;place-items:center}
+.heart svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;transition:transform .2s}
+.heart[aria-pressed=true]{background:var(--soft);border-color:var(--green)}.heart[aria-pressed=true] svg{fill:currentColor;transform:scale(1.08)}
+.heart:disabled{cursor:default}
+.status{font-size:.84rem;color:var(--sub);text-align:center}
+.demo{font-size:.76rem;color:var(--sub);text-align:center;margin:0 0 6px}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:6px 2px}
+#olderMessages{align-self:center;justify-content:center}
+#olderMessages[hidden]{display:none}
+.b{max-width:85%;align-self:flex-start;padding:12px 16px;border-radius:20px 20px 20px 6px;background:var(--soft);overflow-wrap:anywhere;white-space:pre-wrap}
+.b.me{align-self:flex-end;background:var(--green);color:var(--on-green);border-radius:20px 20px 6px 20px}
+.b small{display:block;font-size:.74rem;opacity:.8;margin-top:4px;white-space:normal}
+.b img,.b video{display:block;max-width:100%;max-height:260px;border-radius:12px;margin-bottom:4px}
+.b audio{display:block;width:230px;max-width:100%;margin-bottom:4px}
+.mediabtn{display:block;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px dashed currentColor;font-weight:700;margin-bottom:4px}
+.b.gone{opacity:.55;font-size:.85rem}.b{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.sys{align-self:center;font-size:.82rem;color:var(--green);font-weight:700;text-align:center;padding:2px 10px}
+.typing{font-size:.84rem;color:var(--sub);min-height:1.4em;padding:0 4px}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.tool{min-height:56px;border-radius:16px;background:var(--soft);color:var(--green);display:flex;align-items:center;justify-content:center;gap:6px;font-size:.8rem;font-weight:700}
+.tool{position:relative}.tool svg{width:30px;height:30px}.tool .lock{display:none;position:absolute;top:7px;right:9px;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.tools.locked .lock{display:block}
+.tools.locked .tool{opacity:.55}
+.compose{display:flex;gap:8px;margin-top:8px}
+.compose input{flex:1;border:2px solid var(--line);border-radius:16px;padding:12px;font-size:1rem;background:var(--bg);min-height:52px}
+.send{background:var(--green);color:var(--on-green);border-radius:16px;padding:0 18px;font-weight:700;min-height:52px}
+</style>
+<style>
+.people-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:-8px 0 6px}
+.people-tools select{width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:6px 8px;background:var(--bg);font-size:.86rem}
+.people-tools select.on{border-color:var(--green);color:var(--green);font-weight:700}
+.people-tools .pill{justify-content:center;padding:6px 12px;min-height:44px}
+.plist{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+.prow{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.prow .avatar{width:36px;height:36px;font-size:.9rem}
+.prow .t{flex:none;max-width:40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prow b{margin-right:5px}
+.prow .code{font-size:.72rem;color:var(--sub);letter-spacing:.04em}
+.prow .bio{flex:1;font-size:.84rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .tag{font-size:.72rem;font-weight:700;border-radius:8px;padding:1px 7px;border:1px solid var(--green);color:var(--green);flex:none}
+.more{list-style:none;text-align:center;color:var(--sub);font-size:.84rem;padding:14px 0 20px}
+.tag{font-size:.74rem;font-weight:700;border-radius:8px;padding:1px 8px;border:1px solid var(--green);color:var(--green);flex:none}
+</style>
+<section class="view hidden" id="admin">
+  <div class="list-head"><button class="pill" id="adminBack">ホーム</button><h2>運営</h2></div>
+  <div class="seg" role="tablist"><button class="pill" id="admTabR" aria-pressed="true">通報</button><button class="pill" id="admTabI" aria-pressed="false">お問い合わせ</button></div>
+  <div class="cards" id="adminList"></div>
+</section>
+
+<section class="view hidden" id="people">
+  <div class="list-head"><button class="pill" id="peopleBack">ホーム</button><h2>いま話せる人</h2></div>
+  <div class="people-tools"><label class="sr" for="fGender">性別</label><select id="fGender"></select><button class="pill" id="refreshBtn" aria-label="一覧を更新"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>更新</button></div>
+  <ul class="plist" id="peopleCards"></ul>
+</section>
+
+<section class="view hidden" id="chat">
+  <div class="chathead">
+    <button class="who" id="whoBtn"><span class="avatar" id="chatAvatar" aria-hidden="true"></span><span class="who-t"><b id="chatName"></b><small id="chatLang"></small></span><span class="sr">（プロフィールを見る）</span></button>
+    <button class="pill" id="reportBtn">通報</button>
+    <button class="end" id="endBtn">終了</button>
+  </div>
+  <div class="heartbar">
+    <button class="heart" id="heartBtn" aria-pressed="false" aria-describedby="heartStatus" aria-label="♡を送る"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 24 4.8 15a6.6 6.6 0 0 1 9.2-9.4 6.6 6.6 0 0 1 9.2 9.4Z"/></svg></button>
+    <span class="status" id="heartStatus" role="status">また話したい相手に♡</span>
+  </div>
+  <p class="demo">本名・住所・連絡先は送信しないでください。</p>
+  <button type="button" class="pill" id="olderMessages" hidden>以前のメッセージを表示</button>
+  <div class="msgs" id="msgs"></div>
+  <div class="typing" id="typing" aria-hidden="true"></div>
+  <div class="tools" id="tools">
+    <button class="tool" data-kind="photo" aria-label="写真" title="写真"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 10a2 2 0 0 1 2-2h5l2-4h8l2 4h5a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="16" cy="17" r="6"/></svg><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+    <button class="tool" data-kind="video" aria-label="動画" title="動画"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="7" width="19" height="18" rx="3"/><path d="m22 13 7-4v14l-7-4Z"/></svg><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+    <button class="tool" data-kind="voice" aria-label="ボイスメッセージ" title="ボイスメッセージ"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><rect x="11" y="3" width="10" height="18" rx="5"/><path d="M7 15v1a9 9 0 0 0 18 0v-1M16 25v4M12 29h8"/></svg><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+  </div>
+  <form class="compose" id="compose">
+    <label class="sr" for="msgInput">メッセージ</label>
+    <input id="msgInput" maxlength="500" placeholder="メッセージを入力" autocomplete="off" enterkeyhint="send">
+    <button class="send">送信</button>
+  </form>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:24px;max-width:420px;width:calc(100% - 32px);padding:24px;background:var(--bg);color:var(--ink);box-shadow:0 12px 40px #0004}
+dialog::backdrop{background:#13382c80}
+dialog h2{margin:0 0 10px;font-size:1.2rem}
+dialog p{margin:0 0 10px}
+.acts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.opt{min-height:52px;border-radius:14px;background:var(--soft);font-weight:700;padding:8px 14px}
+.opt.go{background:var(--green);color:var(--on-green)}.opt.danger{background:var(--warn-bg);color:var(--warn)}
+.opt[aria-pressed=true]{outline:2px solid var(--green)}
+.opt[aria-pressed]::after{content:"  オフ";font-weight:400}.opt[aria-pressed=true]::after{content:"  オン ✓"}
+.preview img,.preview video{display:block;max-width:100%;max-height:300px;border-radius:14px;margin:0 auto 8px}
+.preview audio{width:100%}
+.hfcanvas{display:block;max-width:100%;max-height:52vh;margin:0 auto 8px;border-radius:14px;touch-action:none;cursor:crosshair}
+.meta{font-size:.84rem;color:var(--sub);text-align:center}
+.count{font-size:2.2rem;font-weight:700;text-align:center;color:var(--green)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-size:.88rem;max-width:90vw;width:max-content}
+</style>
+<dialog id="dlg" aria-labelledby="dlgTitle"><h2 id="dlgTitle"></h2><div id="dlgBody"></div><div class="acts" id="dlgActs"></div></dialog>
+<div class="toast hidden" id="toast" role="status"></div>
+<div class="sr" id="live" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<input type="file" id="filePick" class="hidden" tabindex="-1" aria-hidden="true">
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = 'hi-live-v1';
+const CFG = window.HI_CONFIG || {};
+
+// ---- 選択肢 ----
+const COLORS = [['#176d55', '緑'], ['#2f6db5', '青'], ['#b4532a', 'オレンジ'], ['#7a4fb0', 'むらさき'], ['#a0396b', 'ピンク'], ['#4d6b1f', 'オリーブ']];
+const LANGS = ['日本語', 'English', 'Español', '中文', '한국어', 'Bahasa Indonesia', 'Português', 'Français'];
+const LANG_CODE = { '日本語': 'ja', 'English': 'en', 'Español': 'es', '中文': 'zh', '한국어': 'ko', 'Bahasa Indonesia': 'id', 'Português': 'pt', 'Français': 'fr' };
+const WAYS = ['文字', '声', '写真', '動画', 'ゆっくり話したい'];
+const LIKES = ['音楽', '映画・ドラマ', 'アニメ・マンガ', 'ゲーム', 'スポーツ', 'アウトドア', '旅行', 'グルメ', 'ファッション', '動物', '推し活', 'のんびり'];
+const GENDERS = ['男性', '女性', 'その他', '答えない'];
+const COUNTRIES = ['日本', 'アメリカ', 'カナダ', 'イギリス', 'フランス', 'スペイン', 'ポルトガル', 'メキシコ', 'ブラジル', '韓国', '中国', '台湾', 'インドネシア', 'オーストラリア', 'その他'];
+const MAX_LIKES = 5, PAGE = 20;
+const PII = [
+  /\d{2,4}[-ー－‐ ]?\d{2,4}[-ー－‐ ]?\d{3,4}/,
+  /[\w.+-]+@[\w-]+\.[\w.]+/,
+  /丁目|番地|〒|号室/,
+  /[一-龥ぁ-んァ-ヶ]{1,10}(小学校|中学校|高校)/,
+  /住所は|本名は|電話番号は|line ?id|ライン/i
+];
+// 出会い・交際目的のことば。強いものは送れない、それ以外は一度止めて確認する
+const DATING_NG = [/パパ活|ママ活|援交|円光|ホ別|セフレ|オフパコ|割り?切り|大人の関係|ワンナイト|ヤリ目/, /ホテル(行|いこ|に行)/];
+const DATING_WARN = [/会(お|おう|いたい|える|えない|わない|えますか)|オフ会|デート|(彼女|彼氏|恋人|嫁|婿)(募集|ほしい|欲しい|になって)|付き合(って|おう|いたい)|カカオ|kakao|インスタ|instagram|ID交換|連絡先/i];
+const hit = (list, t) => list.some(re => re.test(t));
+
+// ---- この端末だけに保存するもの（見やすさ・年齢確認の結果・自分の写真） ----
+const fresh = () => ({ settings: { large: false, contrast: false }, ageOk: false, ageDenied: false, photo: null });
+let store = fresh();
+try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.settings) store = Object.assign(store, v); } catch {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} }
+function applySettings() {
+  document.documentElement.classList.toggle('large', !!store.settings.large);
+  document.documentElement.classList.toggle('contrast', !!store.settings.contrast);
+}
+applySettings();
+
+// ---- 状態 ----
+let isAdmin = false, sb = null, me = null, myProfile = null, cur = null, session = 0, peopleObs = null;
+let blockedIds = new Set();
+const unread = new Set(), cache = new Map();
+
+function show(view) {
+  for (const id of ['loading', 'gate', 'denied', 'profile', 'home', 'people', 'friends', 'chat', 'admin']) $(id).classList.toggle('hidden', id !== view);
+}
+function toast(text) {
+  const t = $('toast'); t.textContent = text; t.classList.remove('hidden');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hidden'), 3000);
+}
+const kb = n => Math.max(1, Math.round(n / 1024)) + 'KB';
+
+// ---- ダイアログ ----
+const dlg = $('dlg'); let prevFocus = null, onDlgClose = null;
+function openD(title, body, acts, cleanup) {
+  if (!dlg.open) prevFocus = document.activeElement;
+  onDlgClose = cleanup || null;
+  $('dlgTitle').textContent = title; setD(body, acts);
+  if (!dlg.open) dlg.showModal();
+  dlg.querySelector('#dlgActs button')?.focus();
+}
+function setD(body, acts = [['とじる', '', closeD]]) {
+  $('dlgBody').innerHTML = body;
+  const box = $('dlgActs'); box.replaceChildren();
+  for (const [label, cls, fn, pressed] of acts) {
+    const b = document.createElement('button');
+    b.className = 'opt ' + cls; b.textContent = label;
+    if (pressed !== undefined) b.setAttribute('aria-pressed', String(pressed));
+    b.onclick = () => fn(b); box.append(b);
+  }
+}
+function closeD() { if (dlg.open) dlg.close(); }
+// 見るだけの画面（「とじる」だけのもの）は、外側タップ・下にスワイプでも閉じる
+const easy = () => $('dlgActs').children.length === 1 && $('dlgActs').textContent === 'とじる';
+dlg.addEventListener('click', e => {
+  if (e.target !== dlg || !easy()) return;
+  const r = dlg.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeD();
+});
+let swipeY = null;
+dlg.addEventListener('touchstart', e => { swipeY = easy() && dlg.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+dlg.addEventListener('touchmove', e => { if (swipeY === null) return; const d = Math.max(0, e.touches[0].clientY - swipeY); dlg.style.transform = `translateY(${d}px)`; dlg.style.opacity = String(1 - Math.min(d / 400, .5)); }, { passive: true });
+dlg.addEventListener('touchend', e => {
+  if (swipeY === null) return;
+  const d = e.changedTouches[0].clientY - swipeY; swipeY = null;
+  dlg.style.transform = dlg.style.opacity = '';
+  if (d > 80) closeD();
+});
+dlg.addEventListener('close', () => { const f = onDlgClose; onDlgClose = null; f?.(); prevFocus?.focus?.(); });
+
+// ---- サーバーにつなぐ（まずは「ゲスト」としてログイン。メール登録は次の段階） ----
+async function connect() {
+  if (!CFG.url || !CFG.anonKey || CFG.url.includes('YOUR')) { $('loadMsg').textContent = 'config.js に Supabase の URL とキーを入れてください。'; return false; }
+  if (!window.supabase) { $('loadMsg').textContent = '読み込めませんでした。通信状況を確認して、開き直してください。'; return false; }
+  sb = window.supabase.createClient(CFG.url, CFG.anonKey);
+  let { data: { session: s } } = await sb.auth.getSession();
+  if (!s) {
+    const { data, error } = await sb.auth.signInAnonymously();
+    if (error) throw error;
+    s = data.session;
+  }
+  me = s.user.id;
+  return true;
+}
+async function boot() {
+  session++; cur = null;
+  if (store.ageDenied) { show('denied'); return; }
+  if (!store.ageOk) { fillBday(); $('gateErr').textContent = ''; show('gate'); $('bY').focus(); return; }
+  if (store.terms !== TERMS_V) return askTerms();
+  show('loading'); $('loadMsg').textContent = '接続中…';
+  try {
+    if (!sb && !(await connect())) return;
+    const { data, error } = await sb.from('profiles').select('*').eq('id', me).maybeSingle();
+    if (error) throw error;
+    myProfile = data;
+    if (data) sb.rpc('am_i_admin').then(r => { isAdmin = r.data === true; });
+    const b = await sb.from('blocks').select('blocked');
+    blockedIds = new Set((b.data || []).map(r => r.blocked));
+  } catch (e) {
+    console.error(e);
+    $('loadMsg').textContent = '接続できませんでした。通信状況を確認して、開き直してください。';
+    return;
+  }
+  startLive();
+  if (!myProfile) return openProfile(true);
+  if (myProfile.suspended) toast('複数の通報により、一時的に送信が制限されています');
+  goHome();
+}
+
+// 5分以内に開いている人が「いま話せる人」。1分ごとに知らせる
+let liveStarted = false;
+// 「いま話せる人」に出し続ける：画面が見えているか、30分以内にさわっていれば（Macでウィンドウが後ろにあるときなど）
+let lastActive = Date.now();
+['pointerdown', 'keydown'].forEach(n => addEventListener(n, () => { lastActive = Date.now(); }, { passive: true }));
+function touch() { if (myProfile && (document.visibilityState === 'visible' || Date.now() - lastActive < 30 * 60000)) sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', me).then(() => {}); }
+function startLive() {
+  if (liveStarted) return; liveStarted = true;
+  touch(); setInterval(touch, 60000);
+  document.addEventListener('visibilitychange', touch);
+  // 自分あてのメッセージが届いたら、すぐ受け取る
+  sb.channel('inbox-' + me)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `to_id=eq.${me}` }, p => onIncoming(p.new))
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter: `to_id=eq.${me}` }, p => onUpdated(p.new))
+    .subscribe();
+}
+async function getProfile(id) {
+  if (cache.has(id)) return cache.get(id);
+  const { data } = await sb.from('profiles').select('id,name,color,country,gender,langs,likes,bio,avatar').eq('id', id).maybeSingle();
+  if (data) cache.set(id, data);
+  return data;
+}
+async function onIncoming(m) {
+  if (blockedIds.has(m.from_id)) return;
+  if (cur && cur.other.id === m.from_id) {
+    render(m); $('live').textContent = cur.other.name + '：' + m.body;
+    if (!cur.friend) refreshFriend();
+    return;
+  }
+  unread.add(m.from_id); updateBadges();
+  const p = await getProfile(m.from_id);
+  toast(`${p?.name || '友達'}さんからのメッセージ`);
+}
+// 相手がメッセージを取り消したら、こちらの画面からも消す
+function onUpdated(m) {
+  if (!m?.unsent) return;
+  const el = document.querySelector(`#msgs [data-id="${Number(m.id)}"]`);
+  if (el) el.replaceWith(bubble(m));
+}
+function updateBadges() {
+  $('friendsLabel').textContent = unread.size ? `友達・新着（${unread.size}）` : '友達';
+}
+
+// ---- ホーム ----
+function goHome() {
+  session++; cur = null; peopleObs?.disconnect();
+  updateMe(); updateBadges(); show('home'); $('connectBtn').focus();
+}
+$('connectBtn').onclick = () => showPeople();
+$('friendsBtn').onclick = showFriends;
+$('friendsBack').onclick = goHome;
+// ---- 運営メニュー（admins に登録されたアカウントだけ。サーバー側でも確認している） ----
+const REASON = { harassment: '不快な行為', dating: '出会い・連絡先', profile: 'プロフィール', contact: '連絡先', '': '理由なし' };
+const fmt = t => new Date(t).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+$('adminBack').onclick = goHome;
+$('admTabR').onclick = () => showAdmin('reports');
+$('admTabI').onclick = () => showAdmin('inquiries');
+async function showAdmin(tab) {
+  show('admin'); $('admTabR').setAttribute('aria-pressed', tab === 'reports'); $('admTabI').setAttribute('aria-pressed', tab === 'inquiries');
+  const box = $('adminList'); box.innerHTML = '<p class="empty">読み込み中…</p>';
+  if (tab === 'inquiries') {
+    const { data, error } = await sb.rpc('admin_inquiries');
+    if (error) return box.innerHTML = '<p class="empty">読み込めませんでした</p>';
+    box.replaceChildren();
+    if (!data.length) box.innerHTML = '<p class="empty">お問い合わせはありません</p>';
+    for (const q of data) {
+      const el = document.createElement('div'); el.className = 'adm';
+      el.innerHTML = '<div class="top"><span class="n"></span><span class="sub"></span></div><div class="sub" style="color:var(--ink);white-space:pre-wrap"></div>';
+      el.querySelector('.n').textContent = q.from_name; el.querySelector('.top .sub').textContent = fmt(q.created_at);
+      el.querySelector('div.sub').textContent = q.body; box.append(el);
+    }
+    return;
+  }
+  const { data, error } = await sb.rpc('admin_reports');
+  if (error) return box.innerHTML = '<p class="empty">読み込めませんでした</p>';
+  box.replaceChildren();
+  if (!data.length) box.innerHTML = '<p class="empty">通報はありません</p>';
+  for (const u of data) {
+    const el = document.createElement('div'); el.className = 'adm';
+    el.innerHTML = '<div class="top"><span class="avatar mini" aria-hidden="true"></span><span class="n"></span><span class="tag"></span></div><div class="sub"></div><div class="acts"></div>';
+    paintAvatar(el.querySelector('.avatar'), u.name, u.color, avatarUrl(u.avatar));
+    el.querySelector('.n').textContent = u.name;
+    const tag = el.querySelector('.tag');
+    tag.textContent = u.suspended ? '停止中' : u.open_count ? `未確認 ${u.open_count}` : '確認済み';
+    if (!u.suspended && !u.open_count) tag.classList.add('ok');
+    el.querySelector('.sub').textContent = `通報 ${u.total_count}件（${u.reasons.map(r => REASON[r] || r).join('・')}）・最新 ${fmt(u.last_at)}${u.bio ? '\n自己紹介：' + u.bio : ''}`;
+    el.querySelector('.sub').style.whiteSpace = 'pre-wrap';
+    const acts = el.querySelector('.acts');
+    const btn = (label, cls, fn) => { const b = document.createElement('button'); b.className = 'pill' + (cls ? ' ' + cls : ''); b.textContent = label; b.onclick = fn; acts.append(b); };
+    btn('やりとりを見る', '', () => adminDetail(u));
+    btn(u.suspended ? '停止を解除' : '停止する', u.suspended ? '' : 'danger', () => adminConfirm(
+      u.suspended ? `${u.name}さんの停止を解除` : `${u.name}さんを停止`,
+      u.suspended ? '<p>解除すると、これまでの通報は確認済みになります。</p>' : '<p>一覧に表示されなくなり、メッセージも送信できなくなります。</p>',
+      () => sb.rpc('admin_set_suspended', { p_user: u.id, p_suspended: !u.suspended })));
+    if (u.open_count && !u.suspended) btn('問題なし', '', () => adminConfirm(`${u.name}さんを確認済みにする`, '<p>停止はせず、これまでの通報を確認済みにします。</p>', () => sb.rpc('admin_mark_handled', { p_user: u.id })));
+    if (u.avatar || u.bio) btn('写真と自己紹介を消す', 'danger', () => adminConfirm('写真と自己紹介を消す', '<p>プロフィールの写真と自己紹介を削除します。</p>', async () => {
+      const r = await sb.rpc('admin_clear_profile', { p_user: u.id });
+      if (!r.error && r.data) sb.storage.from('avatars').remove([r.data]);
+      return r;
+    }));
+    box.append(el);
+  }
+}
+function adminConfirm(title, body, run) {
+  openD(title, body, [['実行', 'danger', async b => {
+    b.disabled = true; const { error } = await run(); b.disabled = false;
+    if (error) return toast('処理できませんでした');
+    closeD(); toast('完了しました'); showAdmin('reports');
+  }], ['やめる', '', closeD]]);
+}
+async function adminDetail(u) {
+  openD(`${u.name}さんへの通報`, '<p class="meta">読み込み中…</p>', [['とじる', '', closeD]]);
+  const { data, error } = await sb.rpc('admin_report_detail', { p_user: u.id });
+  if (error) return $('dlgBody').innerHTML = '<p>読み込めませんでした</p>';
+  const list = document.createElement('div'); list.className = 'cards';
+  for (const r of data) {
+    const b = document.createElement('button'); b.className = 'pill'; b.style.justifyContent = 'flex-start';
+    b.textContent = `${r.reporter_name}さん・${REASON[r.reason] || r.reason}・${fmt(r.created_at)}${r.handled ? '（確認済み）' : ''}`;
+    b.onclick = () => adminConv(u, r);
+    list.append(b);
+  }
+  $('dlgBody').replaceChildren(Object.assign(document.createElement('p'), { textContent: '通報した人を選ぶと、2人のやりとりを確認できます。' }), list);
+}
+async function adminConv(u, r) {
+  $('dlgTitle').textContent = `${r.reporter_name}さん ⇄ ${u.name}さん`;
+  setD('<p class="meta">読み込み中…</p>', [['もどる', '', () => adminDetail(u)], ['とじる', '', closeD]]);
+  const { data, error } = await sb.rpc('admin_conversation', { p_reporter: r.reporter, p_reported: u.id });
+  if (error) return $('dlgBody').innerHTML = '<p>読み込めませんでした</p>';
+  const c = document.createElement('div'); c.className = 'conv';
+  if (!data.length) c.textContent = 'やりとりはありません';
+  for (const m of data) {
+    const d = document.createElement('div'); d.className = 'c' + (m.from_id === u.id ? ' r' : '');
+    const who = m.from_id === u.id ? u.name : r.reporter_name;
+    d.textContent = m.unsent ? 'メッセージは取り消されました' : m.kind === 'text' ? m.body : `［${LABEL[m.kind] || m.kind}］`;
+    const sm = document.createElement('small'); sm.textContent = `${who}・${fmt(m.created_at)}`; d.prepend(sm); c.append(d);
+  }
+  $('dlgBody').replaceChildren(Object.assign(document.createElement('p'), { className: 'meta', textContent: '赤は通報された側のメッセージです。' }), c);
+  c.scrollTop = c.scrollHeight;
+}
+$('peopleBack').onclick = goHome;
+$('settingsBtn').onclick = () => openD('見やすさの設定', '<p>設定はこの端末に保存されます。</p>', [
+  ['文字を大きくする', '', b => { store.settings.large = !store.settings.large; b.setAttribute('aria-pressed', store.settings.large); applySettings(); save(); }, store.settings.large],
+  ['コントラストを強くする', '', b => { store.settings.contrast = !store.settings.contrast; b.setAttribute('aria-pressed', store.settings.contrast); applySettings(); save(); }, store.settings.contrast],
+  ...(isAdmin ? [['運営メニュー', '', () => { closeD(); showAdmin('reports'); }]] : []),
+  ['アカウントを削除', 'danger', confirmWipe],
+  ['とじる', '', closeD]
+]);
+function confirmWipe() {
+  setD('<p>プロフィール、送受信したメッセージ、♡、ブロックをサーバーから削除し、この端末の設定も消去します。この操作は取り消せません。</p>', [
+    ['すべて削除', 'danger', async () => {
+      try { if (sb && me) { if (myProfile?.avatar) await sb.storage.from('avatars').remove([myProfile.avatar]); await sb.from('profiles').delete().eq('id', me); await sb.auth.signOut(); } } catch {}
+      try { localStorage.removeItem(KEY); } catch {}
+      location.reload();
+    }],
+    ['やめる', '', closeD]
+  ]);
+}
+// ---- 利用規約・プライバシーポリシー・お問い合わせ ----
+const TERMS_V = '2026-12-14';
+const DOCS = {
+  terms: ['利用規約', `
+<p>この利用規約（以下「本規約」）は、hi!（以下「本サービス」）の運営者（以下「運営者」）が提供する本サービスの利用条件を定めるものです。利用者は、本規約に同意のうえ本サービスを利用するものとします。</p>
+<h3>第1条（適用）</h3><p>本規約は、本サービスの利用に関する運営者と利用者との間の一切の関係に適用されます。</p>
+<h3>第2条（利用資格）</h3><ul><li>本サービスは、18歳以上の方に限り利用できます。</li><li>運営者は、利用者が18歳未満であることが判明した場合、直ちに利用を停止します。</li></ul>
+<h3>第3条（利用目的の制限）</h3><p>本サービスは、利用者同士の気軽な会話を目的としたものです。利用者は、次の目的で本サービスを利用してはなりません。</p>
+<ul><li>交際相手、恋人、結婚相手または性的な関係の相手を探すこと（異性・同性を問いません）</li><li>他の利用者と実際に会うこと、またはその約束をすること</li><li>LINE、電話番号、メールアドレス、SNS等の連絡先を交換し、または求めること</li></ul>
+<h3>第4条（禁止事項）</h3><p>利用者は、本サービスの利用にあたり、次の行為をしてはなりません。</p>
+<ul><li>わいせつ、暴力的または差別的な内容を送信する行為</li><li>嫌がらせ、執拗な連絡、脅迫その他他の利用者に不利益を与える行為</li><li>宣伝、勧誘、金銭または物品の授受を目的とする行為（いわゆるパパ活等を含みます）</li><li>自己または第三者の個人情報（氏名、住所、学校名、勤務先等）を送信する行為</li><li>他人になりすます行為、他人の写真を使用する行為</li><li>法令または公序良俗に違反する行為、およびこれらを助長する行為</li><li>本サービスの運営を妨げる行為</li></ul>
+<h3>第5条（送信されたコンテンツ）</h3><ul><li>利用者が送信したメッセージ、写真、動画、音声等の権利は、利用者に帰属します。</li><li>写真、動画および音声は、友達同士でのみ送信でき、送信から7日後に自動で削除されます。</li><li>運営者は、本規約違反の確認その他本サービスの運営に必要な範囲で、送信されたコンテンツを確認・削除できるものとします。</li></ul>
+<h3>第6条（違反時の措置）</h3><ul><li>運営者は、利用者が本規約に違反したと判断した場合、事前の通知なく、コンテンツの削除、利用の停止その他必要な措置を講じることができます。</li><li>3名以上の利用者から通報を受けた利用者は、自動で一時停止され、運営者が内容を確認します。</li></ul>
+<h3>第7条（サービスの変更・停止）</h3><p>運営者は、事前の通知なく、本サービスの内容を変更し、または提供を停止・終了することができます。</p>
+<h3>第8条（免責）</h3><ul><li>本サービスは無償で、現状有姿にて提供されます。</li><li>利用者間の紛争は、当事者間で解決するものとします。</li><li>運営者は、故意または重大な過失がある場合を除き、本サービスの利用により利用者に生じた損害について責任を負いません。</li></ul>
+<h3>第9条（本規約の変更）</h3><p>運営者は、必要に応じて本規約を変更できます。重要な変更を行う場合は、本サービス内で通知し、改めて同意を求めます。</p>
+<h3>第10条（準拠法）</h3><p>本規約は、日本法に準拠し、日本法に従って解釈されます。</p>
+<p class="meta">制定：2026年12月13日<br>改定：2026年12月14日</p>`],
+  privacy: ['プライバシーポリシー', `
+<p>hi!（以下「本サービス」）の運営者（以下「運営者」）は、利用者の個人情報を、個人情報の保護に関する法律その他の関係法令に従い、以下のとおり取り扱います。</p>
+<h3>第1条（取得する情報）</h3><ul><li><b>プロフィール情報</b>：ニックネーム、アイコンの色・写真、性別、好きな話し方・好きなこと、自己紹介</li><li><b>利用に伴う情報</b>：メッセージ、写真・動画・音声、♡、ブロック、通報、お問い合わせの内容</li><li><b>技術情報</b>：最終利用日時、利用者識別子（自動で発行される番号）、通信に伴うIPアドレス等</li></ul>
+<p>メールアドレスおよび電話番号は取得しません。生年月日は、利用者の端末内で年齢確認にのみ使用し、送信・保存しません。</p>
+<h3>第2条（利用目的）</h3><ul><li>本サービスの提供（利用者一覧の表示、メッセージの配信等）</li><li>安全の確保（通報への対応、規約違反への措置）</li><li>不具合の調査・改善</li><li>お問い合わせへの対応</li></ul>
+<h3>第3条（第三者提供）</h3><p>運営者は、法令に基づく場合を除き、本人の同意なく個人情報を第三者に提供しません。</p>
+<h3>第4条（データの保管場所と外部サービス）</h3><p>運営者は、本サービスの提供にあたり、次の外部サービスを利用しています。</p>
+<ul><li><b>Supabase</b>（Supabase, Inc.／米国）：データの保管。データは日本（東京）のサーバーに保存されます。</li><li><b>GitHub Pages</b>（GitHub, Inc.／米国）：ウェブ版の画面の配信。</li><li><b>Google Fonts</b>（Google LLC／米国）：文字の表示。読み込みの際、IPアドレスおよびブラウザ情報が同社に送信されます。</li></ul>
+<h3>第5条（安全管理措置）</h3><ul><li>利用者ごとのアクセス制限により、会話は当事者の2名のみが閲覧できるよう管理しています。</li><li>通信は暗号化（HTTPS）しています。</li><li>写真・動画・音声は非公開の領域に保存し、送信から7日後に自動で削除します。</li><li>外的環境の把握：上記の外部サービスの提供事業者は米国に所在するため、米国の個人情報の保護に関する制度を把握したうえで、上記の措置を講じています。</li></ul>
+<h3>第6条（メッセージの確認）</h3><p>運営者は、通常、利用者のメッセージを閲覧しません。通報があった場合に限り、通報者と被通報者との間のやりとりを確認することがあります。利用者は、通報を行うことにより、これに同意したものとみなします。</p>
+<h3>第7条（保存期間）</h3><ul><li>写真・動画・音声：送信から7日間</li><li>その他の情報：アカウントの削除まで</li></ul>
+<h3>第8条（開示・訂正・削除等）</h3><p>プロフィールは、利用者自身で訂正できます。アカウントおよび関連データは、「見やすさ」の「アカウントを削除」から直ちに削除できます。その他、保有個人データの開示等のご請求は、お問い合わせ窓口までご連絡ください。</p>
+<h3>第9条（本ポリシーの変更）</h3><p>運営者は、必要に応じて本ポリシーを変更できます。重要な変更を行う場合は、本サービス内で通知します。</p>
+<h3>第10条（お問い合わせ窓口）</h3><p>本サービス内の「お問い合わせ」フォームよりご連絡ください。</p>
+<p class="meta">制定：2026年12月13日<br>改定：2026年12月14日</p>`]
+};
+const docHtml = k => `<div class="doc">${DOCS[k][1]}</div>`;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-doc]'); if (!b) return;
+  e.preventDefault(); const k = b.dataset.doc;
+  if (dlg.open && termsPending) { $('dlgTitle').textContent = DOCS[k][0]; return setD(docHtml(k), [['もどる', 'go', askTerms]]); }
+  openD(DOCS[k][0], docHtml(k)); requestAnimationFrame(() => { dlg.scrollTop = 0; });
+});
+let termsPending = false;
+function askTerms() {
+  termsPending = true;
+  openD('利用規約への同意', '<p><button type="button" class="link" data-doc="terms">利用規約</button>と<button type="button" class="link" data-doc="privacy">プライバシーポリシー</button>を改定しました。</p><p><b>18歳未満の方は利用できません。出会い・交際目的の利用は禁止です。</b>違反した場合は利用を停止します。</p>',
+    [['同意する', 'go', () => { termsPending = false; store.terms = TERMS_V; save(); closeD(); boot(); }]]);
+}
+dlg.addEventListener('cancel', e => { if (termsPending) e.preventDefault(); });
+$('contactBtn').onclick = () => {
+  const mail = typeof CFG.contact === 'string' && /^[^@\s]+@[^@\s]+$/.test(CFG.contact) ? CFG.contact : '';
+  openD('お問い合わせ', `<p>不具合、ご意見、規約違反の報告などを受け付けています。${mail ? '' : 'このフォームへの返信はできません。'}</p>${mail ? `<p>返信が必要な場合：</p><p><a href="mailto:${mail}">${mail}</a></p>` : ''}<label class="flabel" for="ctBody">内容<span class="hint">1000文字まで</span></label><textarea class="field" id="ctBody" maxlength="1000" rows="5"></textarea><p class="err" id="ctErr" role="alert"></p>`,
+    [['送信', 'go', async b => {
+      const t = $('ctBody').value.trim(); if (!t) return $('ctErr').textContent = '内容を入力してください。';
+      if (!sb || !me || !myProfile) return $('ctErr').textContent = 'プロフィール作成後に送信できます。';
+      b.disabled = true;
+      const { error } = await sb.from('inquiries').insert({ from_id: me, body: t });
+      b.disabled = false;
+      if (error) return $('ctErr').textContent = '送信できませんでした（1日5件まで）。時間をおいてお試しください。';
+      closeD(); toast('送信しました');
+    }], ['やめる', '', closeD]]);
+};
+$('safetyBtn').onclick = () => openD('安心して使うために', '<p>hi! は18歳以上の方のためのサービスです。<b>出会い・交際目的の利用、会う約束、連絡先の交換は禁止</b>されています。</p><p>本名・住所・電話番号・学校や会社の名前は送信しないでください。送信前に確認が表示されます。</p><p>不快に感じたら、すぐに「終了」できます。「通報」からブロックと通報が可能です。3人から通報されたユーザーは、自動で一時停止されます。</p><p>写真・動画・声は、送信から7日後に自動で削除されます。</p>');
+
+// ---- 年齢確認（18歳以上のみ。生年月日は保存しない） ----
+const todayStr = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+function ageOf(str) {
+  const [y, m, d] = str.split('-').map(Number), t = new Date();
+  let a = t.getFullYear() - y;
+  if (t.getMonth() + 1 < m || (t.getMonth() + 1 === m && t.getDate() < d)) a--;
+  return a;
+}
+function opts(sel, values, unit) {
+  const keep = sel.value; sel.replaceChildren(new Option(unit, ''));
+  for (const v of values) sel.append(new Option(v + unit, String(v)));
+  if (values.map(String).includes(keep)) sel.value = keep;
+}
+function fillDays() {
+  const y = +$('bY').value || 2000, m = +$('bM').value || 1;
+  opts($('bD'), Array.from({ length: new Date(y, m, 0).getDate() }, (_, i) => i + 1), '日');
+}
+function fillBday() {
+  const now = new Date().getFullYear();
+  opts($('bY'), Array.from({ length: 101 }, (_, i) => now - i), '年');
+  opts($('bM'), Array.from({ length: 12 }, (_, i) => i + 1), '月');
+  $('bY').value = ''; $('bM').value = ''; fillDays(); $('bD').value = '';
+}
+$('bY').onchange = fillDays; $('bM').onchange = fillDays;
+$('gateForm').onsubmit = e => {
+  e.preventDefault();
+  const y = $('bY').value, m = $('bM').value, d = $('bD').value, err = $('gateErr');
+  if (!y || !m || !d) { err.textContent = '年・月・日を選択してください。'; return; }
+  const v = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+  if (v > todayStr()) { err.textContent = '正しい生年月日を選択してください。'; return; }
+  if (!$('gateAgree').checked) { err.textContent = '利用規約とプライバシーポリシーへの同意が必要です。'; $('gateAgree').focus(); return; }
+  store.terms = TERMS_V;
+  fillBday();
+  if (ageOf(v) < 18) store.ageDenied = true; else store.ageOk = true;
+  save(); boot();
+};
+
+// ---- プロフィール ----
+function chipGroup(box, name, items, type, selected) {
+  box.replaceChildren();
+  for (const it of items) {
+    const [value, label] = Array.isArray(it) ? it : [it, it];
+    const l = document.createElement('label'); l.className = 'chip' + (name === 'color' ? ' sw' : '');
+    const i = document.createElement('input'); i.type = type; i.name = name; i.value = value; i.checked = selected.includes(value);
+    const s = document.createElement('span');
+    if (name === 'color') { s.style.background = value; i.setAttribute('aria-label', label); } else s.textContent = label;
+    l.append(i, s); box.append(l);
+  }
+}
+const picked = name => [...document.querySelectorAll(`#profForm input[name="${name}"]:checked`)].map(i => i.value);
+// プロフィール写真の場所 → 見るためのアドレス（形が正しいものだけ）
+const avatarUrl = path => path && /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|jpg)$/.test(path) && CFG.url ? `${CFG.url}/storage/v1/object/public/avatars/${path}` : null;
+function paintAvatar(el, name, color, photo) {
+  el.style.backgroundColor = /^#[0-9a-f]{6}$/i.test(color || '') ? color : COLORS[0][0];
+  const ok = photo && (photo.startsWith('data:image/') || (CFG.url && photo.startsWith(CFG.url + '/storage/v1/object/public/avatars/')));
+  el.style.backgroundImage = ok ? `url("${photo}")` : '';
+  el.textContent = el.style.backgroundImage ? '' : (name || '?').trim()[0] || '?';
+}
+let pfPhoto = null;
+function updatePreview() {
+  paintAvatar($('pfAvatar'), $('pfName').value, picked('color')[0] || COLORS[0][0], pfPhoto);
+  $('pfPhotoDel').classList.toggle('hidden', !pfPhoto);
+  $('pfPhotoBtn').textContent = pfPhoto ? '写真を変える' : '写真から選ぶ';
+}
+async function makeAvatar(file) {
+  const img = await createImageBitmap(file), side = Math.min(img.width, img.height);
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+  let url = c.toDataURL('image/webp', 0.8);
+  if (!url.startsWith('data:image/webp')) url = c.toDataURL('image/jpeg', 0.8);
+  return url;
+}
+function pickFile(accept, cb) {
+  const f = $('filePick'); f.accept = accept; f.value = ''; f.removeAttribute('capture');
+  f.onchange = () => f.files[0] && cb(f.files[0]); f.click();
+}
+$('pfPhotoBtn').onclick = () => pickFile('image/*', async file => {
+  try { pfPhoto = await makeAvatar(file); $('profErr').textContent = ''; updatePreview(); }
+  catch { $('profErr').textContent = 'この写真は読み込めません。別の写真を選択してください。'; }
+});
+$('pfPhotoDel').onclick = () => { pfPhoto = null; updatePreview(); $('pfPhotoBtn').focus(); };
+function openProfile(first) {
+  session++; cur = null;
+  const p = myProfile || { name: '', color: COLORS[0][0], gender: '答えない', country: null, langs: ['日本語'], ways: ['文字'], likes: [], bio: '' };
+  $('profTitle').textContent = first ? 'プロフィールをつくる' : 'プロフィール';
+  $('profBack').classList.toggle('hidden', first);
+  $('pfName').value = p.name; $('pfBio').value = p.bio || ''; pfPhoto = store.photo || avatarUrl(p.avatar) || null;
+  $('pfGender').replaceChildren(...GENDERS.map(g => new Option(g, g))); $('pfGender').value = p.gender || '答えない';
+  chipGroup($('pfColor'), 'color', COLORS, 'radio', [p.color]);
+  chipGroup($('pfWays'), 'way', WAYS, 'checkbox', p.ways || []);
+  chipGroup($('pfLikes'), 'like', LIKES, 'checkbox', p.likes || []);
+  $('profErr').textContent = ''; updatePreview(); show('profile'); $('profile').scrollTop = 0;
+  (first ? $('pfName') : $('profBack')).focus();
+}
+$('profForm').oninput = updatePreview;
+$('pfLikes').onchange = e => {
+  if (e.target.checked && picked('like').length > MAX_LIKES) { e.target.checked = false; $('profErr').textContent = `好きなことは${MAX_LIKES}つまで選べます。`; }
+};
+$('profForm').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('pfName').value.trim(), bio = $('pfBio').value.trim(), err = $('profErr'), langs = ['日本語']; // 日本のみ
+  if (!name) { err.textContent = 'ニックネームを入力してください。'; $('pfName').focus(); return; }
+  if (hit(DATING_NG, name + bio) || hit(DATING_WARN, name + bio)) { err.textContent = '出会い・連絡先に関する言葉は使用できません。'; return; }
+  if (PII.some(re => re.test(name) || re.test(bio))) { err.textContent = '電話番号・メール・住所・学校名などは使用できません。'; return; }
+  const row = { name, color: picked('color')[0] || COLORS[0][0], gender: $('pfGender').value, country: '日本',
+    langs, ways: picked('way'), likes: picked('like'), bio, last_seen: new Date().toISOString() };
+  const btn = e.submitter; if (btn) btn.disabled = true; err.textContent = '保存中…';
+  const first = !myProfile, oldAvatar = myProfile?.avatar || null;
+  // 写真：新しく選んだら小さい画像を上げる。やめたら消す
+  if (pfPhoto?.startsWith('data:image/')) {
+    if (pfPhoto !== store.photo || !oldAvatar) {
+      const blob = await (await fetch(pfPhoto)).blob(), path = `${me}/${crypto.randomUUID()}.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`;
+      const up = await sb.storage.from('avatars').upload(path, blob, { contentType: blob.type, cacheControl: '31536000' });
+      if (up.error) { console.error(up.error); if (btn) btn.disabled = false; err.textContent = '写真を保存できませんでした。もう一度お試しください。'; return; }
+      row.avatar = path;
+    }
+  } else if (!pfPhoto) row.avatar = null;
+  const { error } = first ? await sb.from('profiles').insert({ id: me, ...row }) : await sb.from('profiles').update(row).eq('id', me);
+  if (btn) btn.disabled = false;
+  if (error) { console.error(error); err.textContent = '保存できませんでした。通信状況を確認して、もう一度お試しください。'; return; }
+  myProfile = { ...(myProfile || {}), id: me, ...row };
+  if ('avatar' in row && oldAvatar && oldAvatar !== row.avatar) sb.storage.from('avatars').remove([oldAvatar]);
+  store.photo = pfPhoto?.startsWith('data:image/') ? pfPhoto : null; save();
+  if (first) sb.rpc('am_i_admin').then(r => { isAdmin = r.data === true; });
+  goHome(); toast(first ? 'ようこそ、' + name + 'さん' : 'プロフィールを保存しました');
+};
+$('profBack').onclick = goHome;
+$('profileBtn').onclick = () => openProfile(false);
+function updateMe() { if (myProfile) { paintAvatar($('meAvatar'), myProfile.name, myProfile.color, store.photo || avatarUrl(myProfile.avatar)); $('meName').textContent = myProfile.name; } }
+const common = p => { const m = myProfile || { likes: [], langs: [] }; return { likes: (p.likes || []).filter(x => m.likes.includes(x)), langs: (p.langs || []).filter(x => m.langs.includes(x)) }; };
+
+// ---- いま話せる人（20人ずつ、無限スクロール） ----
+const filt = { country: '', gender: '' };
+function fillFilters() {
+  const set = (sel, label, items, val) => { sel.replaceChildren(new Option(label, '')); for (const x of items) sel.append(new Option(x, x)); sel.value = val; sel.classList.toggle('on', !!val); };
+  set($('fGender'), '性別：すべて', ['男性', '女性', 'その他'], filt.gender);
+}
+$('fGender').onchange = () => { filt.gender = $('fGender').value; showPeople(true); };
+$('refreshBtn').onclick = () => { showPeople(true); toast('一覧を更新しました'); };
+function personRow(p, friend) {
+  const li = document.createElement('li'), b = document.createElement('button'); b.className = 'prow';
+  b.innerHTML = '<span class="avatar" aria-hidden="true"></span><span class="t"><b></b><span class="code"></span></span><span class="bio"></span>';
+  paintAvatar(b.querySelector('.avatar'), p.name, p.color, avatarUrl(p.avatar));
+  b.querySelector('b').textContent = p.name;
+  b.querySelector('.code').textContent = '';
+  b.querySelector('.bio').textContent = p.bio || '';
+  const tags = [unread.has(p.id) && '新着', friend && '友達'].filter(Boolean);
+  for (const t of tags) { const s = document.createElement('span'); s.className = 'tag'; s.textContent = t; b.append(s); }
+  b.setAttribute('aria-label', `${p.name}。${(p.langs || []).join('・')}${p.country ? '。' + p.country : ''}。${p.bio || ''}${tags.length ? '。' + tags.join('・') : ''}`);
+  b.onclick = () => openChat(p, friend, b.closest('#friends') ? 'friends' : 'people');
+  li.append(b); return li;
+}
+function showPeople(keepFocus) {
+  session++; cur = null; show('people'); fillFilters();
+  const box = $('peopleCards'), token = session;
+  let offset = 0, loading = false, done = false;
+  box.replaceChildren(); box.scrollTop = 0; peopleObs?.disconnect();
+  const more = document.createElement('li'); more.className = 'more'; more.setAttribute('role', 'status');
+  async function load() {
+    if (loading || done) return; loading = true; more.textContent = '読み込み中…';
+    const { data, error } = await sb.rpc('people_online', { p_country: null, p_gender: filt.gender || null, p_offset: offset, p_limit: PAGE });
+    if (token !== session) return;
+    loading = false;
+    if (error) { more.textContent = '読み込めませんでした。「更新」をお試しください。'; return; }
+    for (const p of data) { cache.set(p.id, p); box.insertBefore(personRow(p, p.friend), more); }
+    offset += data.length;
+    if (data.length < PAGE) {
+      done = true; peopleObs.disconnect();
+      more.textContent = offset ? '' : (filt.gender ? '条件に合う人はいません。しぼり込みをゆるめてみてください。' : 'いま話せる人はいません。5分以内に hi! を開いている人がここに出ます。');
+    } else more.textContent = '';
+  }
+  box.append(more);
+  peopleObs = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) load(); }, { root: box, rootMargin: '200px' });
+  peopleObs.observe(more);
+  if (!keepFocus) $('peopleBack').focus();
+}
+
+// ---- 友達 ----
+// ブロック中の人を一人ずつ解除する
+async function showBlocked() {
+  openD('ブロック中の人', '<p class="meta">読み込んでいます…</p>', [['とじる', '', closeD]]);
+  const ids = [...blockedIds];
+  const { data } = ids.length ? await sb.from('profiles').select('id,name,color,avatar').in('id', ids) : { data: [] };
+  const box = document.createElement('ul'); box.className = 'blist';
+  const byId = new Map((data || []).map(p => [p.id, p]));
+  for (const id of ids) {
+    const p = byId.get(id) || { id, name: '（退会した人）', color: null };
+    const li = document.createElement('li');
+    li.innerHTML = '<span class="avatar mini" aria-hidden="true"></span><span class="n"></span><button class="pill">解除</button>';
+    paintAvatar(li.querySelector('.avatar'), p.name, p.color, avatarUrl(p.avatar));
+    li.querySelector('.n').textContent = p.name;
+    li.querySelector('button').onclick = async e => {
+      e.currentTarget.disabled = true;
+      const { error } = await sb.from('blocks').delete().eq('blocker', me).eq('blocked', id);
+      if (error) { e.currentTarget.disabled = false; return toast('解除できませんでした'); }
+      blockedIds.delete(id); li.remove(); toast(`${p.name}さんのブロックを解除しました`);
+      if (!blockedIds.size) closeD();
+      if (!$('friends').classList.contains('hidden')) showFriends();
+    };
+    box.append(li);
+  }
+  $('dlgBody').replaceChildren(box);
+  if (!ids.length) $('dlgBody').textContent = 'ブロック中のユーザーはいません。';
+}
+async function showFriends() {
+  session++; cur = null; show('friends'); const token = session;
+  const box = $('friendCards'); box.replaceChildren();
+  const wait = document.createElement('p'); wait.className = 'empty'; wait.textContent = '読み込み中…'; box.append(wait);
+  const { data, error } = await sb.rpc('my_friends');
+  if (token !== session) return;
+  box.replaceChildren();
+  if (error) { wait.textContent = '読み込めませんでした。'; box.append(wait); return; }
+  if (!data.length) { wait.textContent = '友達はまだいません。会話中にお互いが♡を送ると、友達になります。'; box.append(wait); }
+  const ul = document.createElement('ul'); ul.className = 'plist'; box.append(ul);
+  for (const p of data) { cache.set(p.id, p); ul.append(personRow(p, true)); }
+  const note = $('blockedNote'); note.replaceChildren();
+  if (blockedIds.size) {
+    const u = document.createElement('button'); u.className = 'link'; u.textContent = `ブロック中の人（${blockedIds.size}人）`;
+    u.onclick = showBlocked; note.append(u);
+  }
+  $('friendsBack').focus();
+}
+
+// ---- チャット ----
+const historyPageSize = 50;
+function fetchHistory(other, before) {
+  let query = sb.from('messages').select('id,from_id,to_id,body,kind,media_path,media_size,unsent,created_at')
+    .or(`and(from_id.eq.${me},to_id.eq.${other}),and(from_id.eq.${other},to_id.eq.${me})`)
+    .order('id', { ascending: false }).limit(historyPageSize + 1);
+  if (before !== undefined) query = query.lt('id', before);
+  return query;
+}
+function showHistoryPage(chat, rows, prepend) {
+  const page = rows.slice(0, historyPageSize);
+  chat.before = page.at(-1)?.id;
+  $('olderMessages').hidden = rows.length <= historyPageSize;
+  const hidden = hiddenIds();
+  const container = $('msgs');
+  const scrollHeight = container.scrollHeight;
+  const scrollTop = container.scrollTop;
+  const existing = new Set(Array.from(container.querySelectorAll('[data-id]'), el => el.dataset.id));
+  const fragment = document.createDocumentFragment();
+  page.reverse().forEach(message => {
+    if (!hidden.has(message.id) && !existing.has(String(message.id))) fragment.append(bubble(message));
+  });
+  container.prepend(fragment);
+  container.scrollTop = prepend ? scrollTop + container.scrollHeight - scrollHeight : container.scrollHeight;
+}
+$('olderMessages').onclick = async () => {
+  const chat = cur;
+  const button = $('olderMessages');
+  button.disabled = true;
+  try {
+    const { data, error } = await fetchHistory(chat.other.id, chat.before);
+    if (cur !== chat) return;
+    if (error) { toast('以前のメッセージを読み込めませんでした'); return; }
+    showHistoryPage(chat, data, true);
+    $('live').textContent = '以前のメッセージを表示しました。';
+  } finally {
+    if (cur === chat) button.disabled = false;
+  }
+};
+async function openChat(p, friend, from) {
+  session++; const token = session;
+  cur = { other: p, from, friend: !!friend, myHeart: !!friend, busy: false };
+  unread.delete(p.id); updateBadges();
+  paintAvatar($('chatAvatar'), p.name, p.color, avatarUrl(p.avatar));
+  $('chatName').textContent = p.name;
+  $('msgs').replaceChildren(); updateHeart(); show('chat');
+  $('olderMessages').hidden = true;
+  $('olderMessages').disabled = false;
+  $('msgInput').value = ''; $('msgInput').focus();
+  const [msgs, f, h] = await Promise.all([
+    fetchHistory(p.id),
+    sb.rpc('is_friend', { other: p.id }),
+    sb.from('hearts').select('to_id').eq('to_id', p.id).maybeSingle()
+  ]);
+  if (token !== session) return;
+  cur.friend = !!f.data; cur.myHeart = cur.friend || !!h.data; updateHeart();
+  if (msgs.error) {
+    sys('会話履歴を読み込めませんでした。開き直してください。');
+  } else if (!msgs.data.length && !$('msgs').childElementCount) {
+    sys('あいさつから始めましょう');
+    const c = common(p); if (c.likes.length) sys('共通の好きなこと：' + c.likes.join('・'));
+  } else {
+    showHistoryPage(cur, msgs.data, false);
+  }
+  $('live').textContent = `${p.name}さんとの会話を開きました。`;
+}
+function sys(text) { const el = document.createElement('div'); el.className = 'sys'; el.textContent = text; $('msgs').append(el); $('msgs').scrollTop = $('msgs').scrollHeight; }
+function render(m) { const el = bubble(m); $('msgs').append(el); $('msgs').scrollTop = $('msgs').scrollHeight; }
+function bubble(m) {
+  const el = document.createElement('div');
+  el.className = 'b' + (m.from_id === me ? ' me' : '') + (m.unsent ? ' gone' : '');
+  if (m.id) el.dataset.id = m.id;
+  if (m.unsent) { el.textContent = 'メッセージは取り消されました'; return el; }
+  // 長押しで消す（自分のは相手からも消える取り消し、相手のは自分の画面からだけ消す）
+  if (m.id) longPress(el, () => askDelete(m, el));
+  if (m.kind && m.kind !== 'text' && m.media_path) {
+    if (m._url) { // 自分がいま送ったもの
+      const tag = { photo: 'img', video: 'video', voice: 'audio' }[m.kind], x = document.createElement(tag); x.src = m._url;
+      if (tag === 'img') x.alt = '送った写真'; else { x.controls = true; x.playsInline = true; }
+      el.append(x);
+    } else {
+      const btn = document.createElement('button'); btn.className = 'mediabtn';
+      btn.textContent = (LABEL[m.kind] || 'ファイル') + '（' + kb(m.media_size || 0) + '）をひらく';
+      btn.onclick = () => loadMedia(m, el, btn); el.append(btn);
+    }
+    const s = document.createElement('small'); s.textContent = LABEL[m.kind] + '・' + kb(m.media_size || 0); el.append(s);
+  } else el.textContent = m.body;
+  return el;
+}
+function longPress(el, fn) {
+  let t, x, y;
+  const cancel = () => clearTimeout(t);
+  el.addEventListener('pointerdown', e => { if (e.target.closest('video,audio')) return; x = e.clientX; y = e.clientY; t = setTimeout(() => { navigator.vibrate?.(15); fn(); }, 500); });
+  el.addEventListener('pointermove', e => { if (Math.abs(e.clientX - x) > 10 || Math.abs(e.clientY - y) > 10) cancel(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => el.addEventListener(n, cancel));
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('keydown', e => { if (e.key === 'Delete' || e.key === 'Backspace') fn(); });
+  el.tabIndex = 0;
+}
+function askDelete(m, el) {
+  if (m.from_id === me) return askUnsend(m, el);
+  openD('メッセージを削除', '<p>自分の画面からのみ削除されます。相手の画面には残ります。</p>', [
+    ['削除', 'danger', () => { closeD(); hideMsg(m.id); el.remove(); toast('削除しました'); }],
+    ['やめる', '', closeD]
+  ]);
+}
+const hiddenIds = () => new Set(store.hidden || []);
+function hideMsg(id) { store.hidden = [...(store.hidden || []).slice(-500), id]; save(); }
+function askUnsend(m, el) {
+  openD('メッセージを取り消す', '<p>相手の画面からも削除されます。写真・動画・声はファイルも削除されます。</p>', [
+    ['取り消す', 'danger', async () => {
+      closeD();
+      const { data, error } = await sb.rpc('unsend_message', { p_id: m.id });
+      if (error || !data?.ok) return toast('取り消せませんでした');
+      if (data.media_path) sb.storage.from('media').remove([data.media_path]);
+      el.replaceWith(bubble({ ...m, unsent: true }));
+      toast('取り消しました');
+    }],
+    ['やめる', '', closeD]
+  ]);
+}
+function updateHeart() {
+  const b = $('heartBtn'), f = cur.friend;
+  $('chatLang').textContent = f ? '友達' : '';
+  b.disabled = f; b.setAttribute('aria-pressed', String(f || cur.myHeart));
+  $('tools').classList.toggle('locked', !f);
+  for (const t of $('tools').querySelectorAll('.tool')) t.setAttribute('aria-label', t.title + (f ? '' : '（友達になると使えます）'));
+  b.setAttribute('aria-label', f ? '友達です' : '♡を送る');
+  $('heartStatus').textContent = f ? '♡ 友達' : cur.myHeart ? '♡は相手に表示されません' : 'また話したい相手に♡';
+}
+async function refreshFriend() {
+  const { data } = await sb.rpc('is_friend', { other: cur.other.id });
+  if (cur && data && !cur.friend) { cur.friend = true; updateHeart(); sys('♡ 友達になりました'); }
+}
+$('heartBtn').onclick = async () => {
+  if (!cur || cur.friend) return;
+  const { data, error } = await sb.rpc('toggle_heart', { other: cur.other.id });
+  if (error || !cur) return toast('処理できませんでした');
+  cur.myHeart = data.mine;
+  if (data.mutual) { cur.friend = true; sys('♡ 友達になりました'); }
+  updateHeart();
+};
+$('whoBtn').onclick = () => {
+  const p = cur.other, c = common(p);
+  openD(p.name + 'さんのプロフィール', '<div class="avatar xl" id="ppA" aria-hidden="true"></div><dl class="pp"><dt>性別</dt><dd id="ppG"></dd><dt>好きなこと</dt><dd id="ppK"></dd><dt>自己紹介</dt><dd id="ppB"></dd></dl>');
+  const fill = (el, list, mine) => (list || []).forEach((x, i) => { if (i) el.append('・'); if (mine.includes(x)) { const m = document.createElement('mark'); m.textContent = x + '（共通）'; el.append(m); } else el.append(x); });
+  fill($('ppK'), p.likes, c.likes);
+  $('ppB').textContent = p.bio || '—'; $('ppG').textContent = p.gender || '答えない';
+  paintAvatar($('ppA'), p.name, p.color, avatarUrl(p.avatar));
+};
+$('compose').onsubmit = e => {
+  e.preventDefault();
+  const input = $('msgInput'), t = input.value.trim();
+  if (!t || !cur || cur.busy) return;
+  const go = async () => {
+    cur.busy = true; const other = cur.other.id;
+    const { data, error } = await sb.from('messages').insert({ from_id: me, to_id: other, body: t }).select().single();
+    if (!cur || cur.other.id !== other) return;
+    cur.busy = false;
+    if (error) {
+      console.error(error);
+      if (/rate_limited/.test(error.message)) toast('少し時間をおいてから送信してください');
+      else sys('送信できませんでした');
+      return;
+    }
+    input.value = ''; render(data); input.focus();
+  };
+  if (hit(DATING_NG, t)) {
+    return openD('送信できません', '<p>出会い・交際目的のやりとりは、利用規約で禁止されています。</p><p>繰り返した場合、利用を停止することがあります。</p>', [['OK', 'go', closeD]]);
+  }
+  if (hit(DATING_WARN, t)) {
+    return openD('送信前の確認', '<p><b>会う約束、連絡先の交換、交際目的のやりとり</b>は禁止されています。</p><p>該当しない場合は、このまま送信できます。</p>', [
+      ['編集する', 'go', closeD], ['送信する', '', () => { closeD(); go(); }]
+    ]);
+  }
+  if (PII.some(re => re.test(t))) {
+    openD('送信前の確認', '<p>電話番号・メール・住所・学校名・LINE IDなどが含まれている可能性があります。</p>', [
+      ['編集する', 'go', closeD], ['送信する', '', () => { closeD(); go(); }]
+    ]);
+  } else go();
+};
+function backFromChat() { const f = cur?.from; f === 'friends' ? showFriends() : f === 'people' ? showPeople() : goHome(); }
+$('endBtn').onclick = backFromChat;
+$('reportBtn').onclick = () => {
+  const p = cur.other;
+  let submitting = false;
+  const block = async reason => {
+    if (submitting) return;
+    submitting = true;
+    try {
+      const { error } = await sb.from('blocks').insert({ blocker: me, blocked: p.id });
+      if (error && error.code !== '23505') { toast('ブロックできませんでした。もう一度お試しください'); return; }
+      blockedIds.add(p.id);
+      let result = `${p.name}さんをブロックしました`;
+      if (reason !== null) {
+        const { error: reportError } = await sb.from('reports').insert({ reporter: me, reported: p.id, reason });
+        if (reportError && reportError.code !== '23505') { toast('ブロックしました。通報は送信できませんでした。もう一度お試しください'); return; }
+        result = reportError ? 'ブロックしました。この相手は通報済みです' : `${p.name}さんを通報し、ブロックしました`;
+      }
+      closeD(); goHome(); toast(result);
+    } finally { submitting = false; }
+  };
+  openD('通報・ブロック', '<p>ブロックすると、お互いにメッセージを送信できなくなり、一覧にも表示されなくなります。</p><p>3人から通報されたユーザーは自動で一時停止され、運営が確認します。通報すると、運営がこの相手とのやりとりを確認することに同意したものとみなされます。</p>', [
+    ['不快なことをされた（通報してブロック）', 'danger', () => block('harassment')],
+    ['出会い・交際目的、連絡先や面会を求められた（通報してブロック）', 'danger', () => block('dating')],
+    ['プロフィールが不適切（通報してブロック）', 'danger', () => block('profile')],
+    ['ブロックのみ', '', () => block(null)],
+    ['やめる', '', closeD]
+  ]);
+};
+
+
+// ---- 写真・動画（15秒まで）・声（友達だけ）。端末の中で軽くしてから送る ----
+const PHOTO_MAX = 200 * 1024, MEDIA_MAX = 1024 * 1024, LIMIT = { video: 15, voice: 10 };
+const LABEL = { photo: '写真', video: '動画', voice: 'ボイス' };
+const toBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
+async function shrinkPhoto(file) {
+  const img = await createImageBitmap(file);
+  let max = 1280;
+  while (true) {
+    const s = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    for (const q of [0.82, 0.7, 0.58, 0.46]) {
+      let b = await toBlob(c, 'image/webp', q);
+      if (!b || b.type !== 'image/webp') b = await toBlob(c, 'image/jpeg', q);
+      if (b.size <= PHOTO_MAX || max <= 320) return b;
+    }
+    max = Math.round(max * 0.75);
+  }
+}
+function pickMedia(accept, capture, cb) {
+  const f = $('filePick'); f.accept = accept; f.value = '';
+  capture ? f.setAttribute('capture', capture) : f.removeAttribute('capture');
+  f.onchange = () => f.files[0] && cb(f.files[0]); f.click();
+}
+function confirmSend(type, blob, info, retry) {
+  const url = URL.createObjectURL(blob);
+  const tag = { photo: 'img', video: 'video', voice: 'audio' }[type];
+  openD({ photo: '写真を送信', video: '動画を送信', voice: 'ボイスを送信' }[type],
+    `<div class="preview"><${tag} id="pv"${tag === 'img' ? ' alt="送る前の確認"' : ' controls playsinline'}></${tag}></div><p class="meta" id="pvMeta"></p>`,
+    [['送信', 'go', () => { onDlgClose = null; closeD(); sendMedia(type, blob, url); }],
+     ...(type === 'photo' ? [['顔を隠す', '', () => { onDlgClose = null; closeD(); URL.revokeObjectURL(url); hideFaces(blob, retry); }]] : []),
+     ['選び直す', '', () => { closeD(); retry(); }], ['やめる', '', closeD]],
+    () => URL.revokeObjectURL(url));
+  $('pv').src = url; $('pvMeta').textContent = info + '・7日たつと自動で消えます';
+}
+async function sendMedia(type, blob, localUrl) {
+  if (!cur) return;
+  const other = cur.other.id;
+  if (blob.size > MEDIA_MAX) return toast('1MBを超えるため送信できません');
+  const ext = (blob.type.split('/')[1] || 'bin').split(';')[0].replace('quicktime', 'mov').replace('mpeg', 'mp3');
+  const path = `${me}/${crypto.randomUUID()}.${ext}`;
+  sys('送信中…');
+  const up = await sb.storage.from('media').upload(path, blob, { contentType: blob.type.split(';')[0] });
+  if (up.error) { console.error(up.error); sys('送信できませんでした。ファイルの形式とサイズを確認してください'); return; }
+  const { data, error } = await sb.from('messages').insert({ from_id: me, to_id: other, body: LABEL[type] + '・' + kb(blob.size), kind: type, media_path: path, media_size: blob.size }).select().single();
+  if (error) { console.error(error); sb.storage.from('media').remove([path]); sys('送信できませんでした。友達のみ送信できます'); return; }
+  if (cur && cur.other.id === other) render({ ...data, _url: localUrl });
+}
+// 顔をかくす：指でなぞったところをモザイクにする（写真のデータそのものを書きかえるので、元には戻せない）
+async function hideFaces(blob, retry) {
+  const img = await createImageBitmap(blob);
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const ctx = c.getContext('2d');
+  const cell = Math.max(8, Math.round(Math.max(c.width, c.height) / 22)); // モザイクの粗さ（顔が分からない程度）
+  const cols = Math.ceil(c.width / cell), rows = Math.ceil(c.height / cell);
+  const sm = document.createElement('canvas'); sm.width = cols; sm.height = rows;
+  const sctx = sm.getContext('2d'); sctx.imageSmoothingQuality = 'high';
+  sctx.drawImage(img, 0, 0, cols, rows);
+  const px = sctx.getImageData(0, 0, cols, rows).data;
+  const reset = () => ctx.drawImage(img, 0, 0);
+  reset();
+  let painted = false, down = false;
+  const R = 1.6; // なぞった点のまわり何マスをモザイクにするか
+  const paint = ev => {
+    const r = c.getBoundingClientRect();
+    const x = (ev.clientX - r.left) / r.width * c.width / cell, y = (ev.clientY - r.top) / r.height * c.height / cell;
+    for (let j = Math.floor(y - R); j <= Math.ceil(y + R); j++) for (let i = Math.floor(x - R); i <= Math.ceil(x + R); i++) {
+      if (i < 0 || j < 0 || i >= cols || j >= rows || (i + .5 - x) ** 2 + (j + .5 - y) ** 2 > R * R) continue;
+      const k = (j * cols + i) * 4; ctx.fillStyle = `rgb(${px[k]},${px[k + 1]},${px[k + 2]})`; ctx.fillRect(i * cell, j * cell, cell, cell);
+    }
+    painted = true;
+  };
+  openD('顔を隠す', '<div class="preview" id="hfBox"></div><p class="meta">隠したい部分を指でなぞると、モザイクがかかります</p>', [
+    ['完了', 'go', async () => {
+      if (!painted) return toast('隠す部分をなぞってください');
+      onDlgClose = null; closeD();
+      for (const q of [0.82, 0.7, 0.58, 0.46]) {
+        let b = await toBlob(c, 'image/webp', q);
+        if (!b || b.type !== 'image/webp') b = await toBlob(c, 'image/jpeg', q);
+        if (b.size <= PHOTO_MAX || q === 0.46) return confirmSend('photo', b, `顔を隠しました・${kb(b.size)}`, retry);
+      }
+    }],
+    ['リセット', '', () => { reset(); painted = false; }],
+    ['やめる', '', closeD]
+  ]);
+  c.className = 'hfcanvas'; $('hfBox').append(c);
+  c.onpointerdown = e => { down = true; c.setPointerCapture(e.pointerId); paint(e); e.preventDefault(); };
+  c.onpointermove = e => { if (down) { paint(e); e.preventDefault(); } };
+  c.onpointerup = c.onpointercancel = () => { down = false; };
+}
+function photoFlow() {
+  pickMedia('image/*', null, async file => {
+    try { const b = await shrinkPhoto(file); confirmSend('photo', b, `元 ${kb(file.size)} → ${kb(b.size)} に縮めました`, photoFlow); }
+    catch { openD('写真を読み込めません', '<p>別の写真を選んでください。</p>'); }
+  });
+}
+function pickMime(type) {
+  const list = type === 'video' ? ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'] : ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
+  return list.find(m => window.MediaRecorder?.isTypeSupported?.(m)) || '';
+}
+// 動画は「大きさは約1MBで一定、短いほどきれい」。長さから1秒あたりのデータ量を決める
+const VIDEO_BUDGET = 900 * 1024; // 音声込みでこの大きさに収める
+function videoPlan(sec) {
+  const bps = Math.max(150000, Math.min(2500000, Math.floor(VIDEO_BUDGET * 8 / Math.max(sec, 1)) - 32000));
+  return { bps, edge: bps >= 1200000 ? 720 : bps >= 600000 ? 540 : 480 }; // 長い辺の画素数
+}
+const qualityWord = bps => bps >= 1200000 ? '高' : bps >= 600000 ? '中' : '低';
+// 動画を作り直す（最初の15秒まで・決めた画質で）。端末の中で、動画の長さぶん時間がかかる
+function reencodeVideo(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const src = URL.createObjectURL(file), v = document.createElement('video');
+    v.src = src; v.muted = false; v.playsInline = true; v.preload = 'auto';
+    v.onerror = () => { URL.revokeObjectURL(src); reject(new Error('load')); };
+    v.onloadedmetadata = async () => {
+      try {
+        const dur = Math.min(v.duration || LIMIT.video, LIMIT.video), plan = videoPlan(dur);
+        const scale = Math.min(1, plan.edge / Math.max(v.videoWidth, v.videoHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.round(v.videoWidth * scale / 2) * 2; c.height = Math.round(v.videoHeight * scale / 2) * 2;
+        const g = c.getContext('2d'), stream = c.captureStream(30);
+        let ac = null;
+        try { // 音も入れる（使えない端末では音なし）
+          ac = new (window.AudioContext || window.webkitAudioContext)();
+          const dest = ac.createMediaStreamDestination();
+          ac.createMediaElementSource(v).connect(dest);
+          dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+        } catch { v.muted = true; }
+        const mime = pickMime('video'), chunks = [];
+        const rec = new MediaRecorder(stream, { mimeType: mime || undefined, videoBitsPerSecond: plan.bps, audioBitsPerSecond: 32000 });
+        rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+        rec.onstop = () => { URL.revokeObjectURL(src); ac?.close(); resolve({ blob: new Blob(chunks, { type: (mime || chunks[0]?.type || 'video/webm').split(';')[0] }), dur, plan, cut: v.duration > LIMIT.video + 0.5 }); };
+        let raf = 0;
+        const draw = () => {
+          g.drawImage(v, 0, 0, c.width, c.height);
+          onProgress?.(Math.min(v.currentTime, dur), dur);
+          if (v.currentTime >= dur || v.ended) { v.pause(); cancelAnimationFrame(raf); if (rec.state !== 'inactive') rec.stop(); return; }
+          raf = requestAnimationFrame(draw);
+        };
+        rec.start();
+        try { await ac?.resume(); await v.play(); } catch { v.muted = true; await v.play(); } // 音つき再生が止められたら音なしで
+        draw();
+      } catch (e) { URL.revokeObjectURL(src); reject(e); }
+    };
+  });
+}
+async function makeVideoSendable(file) {
+  setD('<p class="count" id="cnt">0%</p><p class="meta">動画を圧縮しています…</p>', []);
+  try {
+    const r = await reencodeVideo(file, (t, d) => { const c = $('cnt'); if (c) c.textContent = Math.round(t / d * 100) + '%'; });
+    if (r.blob.size > MEDIA_MAX) return setD('<p>うまく小さくできませんでした。もう少し短い動画にしてください。</p>');
+    confirmSend('video', r.blob, `${r.cut ? `最初の${LIMIT.video}秒・` : ''}${Math.round(r.dur)}秒・画質「${qualityWord(r.plan.bps)}」・${kb(r.blob.size)}`, videoFlow);
+  } catch { setD('<p>この動画は送信できません。別の動画を選択してください。</p>'); }
+}
+// 動画は写真と同じく iPhone のカメラ／写真フォルダを使う。受け取ってから15秒・1MB以内に作り直す
+function videoFlow() { pickMedia('video/*', null, f => checkFile('video', f)); }
+function recordFlow(type) {
+  if (type === 'video') return videoFlow();
+  const what = type === 'video' ? 'カメラとマイク' : 'マイク', sec = LIMIT[type];
+  const note = type === 'video' ? `<p>最大${sec}秒。短いほど高画質で送信できます。</p>`
+    : `<p>最大${sec}秒録音できます。送信前に確認できます。</p>`;
+  openD(type === 'video' ? '動画' : 'ボイス', note,
+    [[type === 'video' ? 'カメラを開く' : '録音を開始', 'go', () => startRec(type)],
+     ['やめる', '', closeD]]);
+}
+async function startRec(type) {
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch { return setD('<p>マイクを使用できません。設定でマイクへのアクセスを許可してください。</p>'); }
+  recordStream('voice', stream);
+}
+function recordStream(type, stream, facing) {
+  const sec = LIMIT[type], chunks = [], mime = pickMime(type), started = Date.now();
+  // 撮るときは高画質で撮り、止めたあとで長さに合わせて作り直す
+  const rec = new MediaRecorder(stream, { mimeType: mime || undefined, audioBitsPerSecond: type === 'video' ? 64000 : 24000, videoBitsPerSecond: 2500000 });
+  let left = sec, timer;
+  const stopAll = () => { clearInterval(timer); if (rec.state !== 'inactive') rec.stop(); stream.getTracks().forEach(t => t.stop()); };
+  onDlgClose = stopAll;
+  setD(`${type === 'video' ? `<div class="preview"><video id="camv" muted playsinline autoplay${facing === 'user' ? ' style="transform:scaleX(-1)"' : ''}></video></div>` : ''}<p class="count" id="cnt">${sec}</p><p class="meta">${type === 'video' ? '● 撮影中' : '● 録音中'}…</p>`,
+    [['停止', 'go', stopAll]]);
+  if (type === 'video') $('camv').srcObject = stream;
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    if (!dlg.open) return;
+    onDlgClose = null;
+    const blob = new Blob(chunks, { type: (mime || chunks[0]?.type || '').split(';')[0] });
+    if (type === 'video') {
+      if (blob.size <= MEDIA_MAX) { const d = (Date.now() - started) / 1000; return confirmSend('video', blob, `${Math.round(d)}秒・画質「${qualityWord(videoPlan(d).bps)}」・${kb(blob.size)}`, videoFlow); }
+      return makeVideoSendable(new File([blob], 'rec', { type: blob.type }));
+    }
+    confirmSend(type, blob, `${kb(blob.size)}`, () => recordFlow(type));
+  };
+  rec.start();
+  timer = setInterval(() => { left--; const c = $('cnt'); if (c) c.textContent = left; if (left <= 0) stopAll(); }, 1000);
+}
+function checkFile(type, file) {
+  if (type === 'video') {
+    if (!dlg.open) openD('動画を送る', '');
+    return makeVideoSendable(file); // 写真フォルダの動画は、長さに合わせて作り直す（15秒より長ければ最初の15秒）
+  }
+  const url = URL.createObjectURL(file), el = document.createElement('audio');
+  el.preload = 'metadata'; el.src = url;
+  el.onloadedmetadata = () => {
+    URL.revokeObjectURL(url);
+    if (el.duration > LIMIT[type] + 0.5) return openD('長すぎます', `<p>${LIMIT[type]}秒以内のものを選択してください。</p>`);
+    if (file.size > MEDIA_MAX) return openD('大きすぎます', '<p>1MBを超えるファイルは送信できません。</p>');
+    confirmSend(type, file, kb(file.size), () => recordFlow(type));
+  };
+  el.onerror = () => { URL.revokeObjectURL(url); openD('読み込めません', '<p>別のファイルを選択してください。</p>'); };
+}
+$('tools').onclick = e => {
+  const b = e.target.closest('button'); if (!b || !cur) return;
+  if (!cur.friend) return openD('友達のみ送信できます', '<p>写真・動画・ボイスは、お互いに♡を送って友達になると送信できます。</p><p>知らない相手から突然画像が届くのを防ぐためです。</p>');
+  b.dataset.kind === 'photo' ? photoFlow() : b.dataset.kind === 'video' ? videoFlow() : recordFlow(b.dataset.kind);
+};
+// 受け取った写真などは、押したときだけ読み込む（通信量を減らす・急に画像が出ないように）
+async function loadMedia(m, box, btn) {
+  btn.disabled = true; btn.textContent = '読み込み中…';
+  const { data, error } = await sb.storage.from('media').download(m.media_path);
+  if (error) { btn.disabled = false; btn.textContent = '読み込めませんでした。再読み込み'; return; }
+  const url = URL.createObjectURL(data), tag = { photo: 'img', video: 'video', voice: 'audio' }[m.kind];
+  const el = document.createElement(tag); el.src = url;
+  if (tag === 'img') el.alt = '写真'; else { el.controls = true; el.playsInline = true; }
+  btn.replaceWith(el);
+}
+
+// ---- ホーム画面に追加・オフライン ----
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const framed = (() => { try { return self !== top; } catch { return true; } })();
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('installBtn').classList.remove('hidden'); });
+const nativeApp = !!window.Capacitor?.isNativePlatform?.(); // アプリ版ではホーム画面への追加は不要
+if (!standalone && isIOS && !framed && !nativeApp) $('installBtn').classList.remove('hidden');
+$('installBtn').onclick = async () => {
+  if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('installBtn').classList.add('hidden'); return; }
+  openD('ホーム画面に追加', '<p>1. Safari の［共有］ボタンをタップ</p><p>2. 「ホーム画面に追加」を選択</p><p>3. 「追加」をタップ</p>');
+};
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+boot();
+}
+</script>
+</body>
+</html>
