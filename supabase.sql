@@ -456,3 +456,55 @@ revoke all on function private.check_profile_name() from public, anon, authentic
 drop trigger if exists profiles_reserved_name on public.profiles;
 create trigger profiles_reserved_name before insert or update of name on public.profiles
   for each row execute function private.check_profile_name();
+
+-- ---- 18歳未満を思わせる言葉は送れない（本番のマイグレーション hi_minor_words と同じ） ----
+create or replace function private.minor_text(t text) returns boolean
+language sql immutable set search_path = public, private as $$
+  select regexp_replace(lower(normalize(coalesce(t, ''), NFKC)), '\s', '', 'g')
+    ~ '(中学|中坊|小学|女子高生|男子高生|高校|未成年|ロリ|jk|jc|js[0-9]|(^|[^0-9a-z])(中|高)[1-3一二三](年|生|です|だよ|$)|(^|[^0-9])(1[0-7]|[1-9])(歳|さい|才))';
+$$;
+create table if not exists public.minor_flags (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.minor_flags enable row level security;
+revoke all on public.minor_flags from anon, authenticated;
+create or replace function public.flag_minor_attempt() returns void
+language sql security definer set search_path = public, private as $$
+  insert into minor_flags (user_id)
+  select auth.uid() where exists (select 1 from profiles where id = auth.uid())
+    and (select count(*) from minor_flags where user_id = auth.uid() and created_at > now() - interval '1 minute') < 5;
+$$;
+revoke all on function public.flag_minor_attempt() from public, anon;
+grant execute on function public.flag_minor_attempt() to authenticated;
+create or replace function private.check_minor_message() returns trigger
+language plpgsql security definer set search_path = public, private as $$
+begin
+  if new.kind = 'text' and private.minor_text(new.body) then raise exception 'minor_word' using errcode = 'P0001'; end if;
+  return new;
+end $$;
+drop trigger if exists messages_minor_word on public.messages;
+create trigger messages_minor_word before insert on public.messages for each row execute function private.check_minor_message();
+create or replace function private.check_profile_name() returns trigger
+language plpgsql security definer set search_path = public, private as $$
+begin
+  if private.reserved_name(new.name) and not private.is_admin(new.id) then raise exception 'reserved_name' using errcode = 'P0001'; end if;
+  if private.minor_text(new.name) or private.minor_text(new.bio) then raise exception 'minor_word' using errcode = 'P0001'; end if;
+  return new;
+end $$;
+drop trigger if exists profiles_reserved_name on public.profiles;
+create trigger profiles_reserved_name before insert or update of name, bio on public.profiles
+  for each row execute function private.check_profile_name();
+revoke all on function private.check_minor_message(), private.check_profile_name() from public, anon, authenticated;
+-- 「18歳未満かもしれない」の通報は1件でも一時停止
+create or replace function private.auto_suspend() returns trigger
+language plpgsql security definer set search_path = public, private as $$
+begin
+  if new.reason = 'minor' or (select count(distinct reporter) from reports where reported = new.reported and not handled) >= 3 then
+    update profiles set suspended = true where id = new.reported;
+  end if;
+  return new;
+end $$;
+-- admin_reports（minor_flags 列つき）、admin_mark_handled / admin_set_suspended（minor_flags も消す）は
+-- マイグレーション hi_minor_words で置き換え済み。
