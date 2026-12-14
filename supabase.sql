@@ -508,3 +508,14 @@ begin
 end $$;
 -- admin_reports（minor_flags 列つき）、admin_mark_handled / admin_set_suspended（minor_flags も消す）は
 -- マイグレーション hi_minor_words で置き換え済み。
+
+-- ---- 性別は集めない・見せない・絞り込まない ----
+alter table public.profiles alter column gender drop not null;
+alter table public.profiles alter column gender drop default;
+update public.profiles set gender = null;
+revoke insert (gender), update (gender) on public.profiles from authenticated;
+create or replace function private.drop_gender() returns trigger
+language plpgsql set search_path = public, private as $$ begin new.gender := null; return new; end $$;
+drop trigger if exists profiles_drop_gender on public.profiles;
+create trigger profiles_drop_gender before insert or update on public.profiles for each row execute function private.drop_gender();
+revoke all on function private.drop_gender() from public, anon, authenticated;

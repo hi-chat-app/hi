@@ -1,5 +1,5 @@
 // hi! のオフライン対応。画面を直したら VERSION を1つ上げる。
-const VERSION = 'hi-v5';
+const VERSION = 'hi-v6';
 const FILES = ['./', './index.html', './manifest.json', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
