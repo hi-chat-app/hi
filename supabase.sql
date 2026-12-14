@@ -438,3 +438,21 @@ do $$ declare f text; begin
   end loop;
 end $$;
 -- 運営アカウントの追加： insert into public.admins (user_id) values ('<プロフィールのID>');
+
+-- ---- 運営以外は、運営・公式とまぎらわしい名前を使えない ----
+create or replace function private.reserved_name(n text) returns boolean
+language sql immutable set search_path = public, private as $$
+  select lower(normalize(coalesce(n, ''), NFKC)) ~ '(運営|公式|管理人|管理者|スタッフ|サポート|official|admin|staff|support|moderator|hi!|^hi$)';
+$$;
+create or replace function private.check_profile_name() returns trigger
+language plpgsql security definer set search_path = public, private as $$
+begin
+  if private.reserved_name(new.name) and not private.is_admin(new.id) then
+    raise exception 'reserved_name' using errcode = 'P0001', hint = 'この名前は使用できません';
+  end if;
+  return new;
+end $$;
+revoke all on function private.check_profile_name() from public, anon, authenticated;
+drop trigger if exists profiles_reserved_name on public.profiles;
+create trigger profiles_reserved_name before insert or update of name on public.profiles
+  for each row execute function private.check_profile_name();
