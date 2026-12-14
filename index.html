@@ -388,6 +388,8 @@ async function connect() {
   if (!window.supabase) { $('loadMsg').textContent = '読み込めませんでした。通信状況を確認して、開き直してください。'; return false; }
   sb = window.supabase.createClient(CFG.url, CFG.anonKey);
   let { data: { session: s } } = await sb.auth.getSession();
+  // 保存されていたログインが、サーバー側で消えていたら（リセット・削除後）作り直す
+  if (s) { const u = await sb.auth.getUser(); if (u.error && u.error.status && u.error.status < 500) { await sb.auth.signOut({ scope: 'local' }); s = null; } }
   if (!s) {
     const { data, error } = await sb.auth.signInAnonymously();
     if (error) throw error;
