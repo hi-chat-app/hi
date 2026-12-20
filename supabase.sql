@@ -246,9 +246,9 @@ do $$ begin
 end $$;
 
 
--- ---------- 7日たった写真・動画・声を自動で消す ----------
--- 対象を探す（7日たったもの＋どのメッセージにも使われていない1日以上前のファイル）
-create or replace function public.media_to_expire(p_days int default 30, p_limit int default 500)
+-- ---------- 3日たった写真・動画・声を自動で消す ----------
+-- 対象を探す（3日たったもの＋どのメッセージにも使われていない1日以上前のファイル）
+create or replace function public.media_to_expire(p_days int default 3, p_limit int default 500)
 returns table (name text)
 language sql stable security definer set search_path = public, storage as $$
   select o.name
@@ -268,7 +268,7 @@ returns int
 language sql security definer set search_path = public as $$
   with u as (
     update public.messages
-       set body = case kind when 'photo' then '📷 写真' when 'video' then '🎬 動画' when 'voice' then '🎙 声' else body end || '（7日たったので消えました）',
+       set body = case kind when 'photo' then '📷 写真' when 'video' then '🎬 動画' when 'voice' then '🎙 声' else body end || '（3日たったので消えました）',
            media_path = null
      where media_path = any(p_paths)
     returning 1

@@ -1,9 +1,9 @@
-// hi! 自動削除：7日たった写真・動画・声と、使われていない古いファイルを消す。
+// hi! 自動削除：3日たった写真・動画・声と、使われていない古いファイルを消す。
 // 毎日1回、データベースの予約（pg_cron）から呼ばれる。何度呼ばれても、消す対象は同じ条件なので安全。
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 
-const DAYS = 7;
+const DAYS = 3;
 
 Deno.serve(async () => {
   const url = Deno.env.get("SUPABASE_URL")!;
