@@ -146,7 +146,7 @@ legend,.flabel{font-weight:700;margin-bottom:8px;display:block}
 </section>
 
 <section class="view hidden" id="home">
-  <div class="top"><button class="pill" id="profileBtn" aria-label="自分のプロフィール"><span class="avatar mini" id="meAvatar" aria-hidden="true"></span><span id="meName"></span></button><button class="pill" id="settingsBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>見やすさ</button></div>
+  <div class="top"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="pill hidden" id="adminHomeBtn">運営</button><button class="pill" id="profileBtn" aria-label="自分のプロフィール"><span class="avatar mini" id="meAvatar" aria-hidden="true"></span><span id="meName"></span></button></div><button class="pill" id="settingsBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>見やすさ</button></div>
   <div class="hero">
     <div class="logo" aria-hidden="true">hi!</div>
     <h1><span class="sr">hi! </span>ひまな誰かと、こんにちは。</h1>
@@ -411,7 +411,7 @@ async function boot() {
     const { data, error } = await sb.from('profiles').select('*').eq('id', me).maybeSingle();
     if (error) throw error;
     myProfile = data;
-    if (data) sb.rpc('am_i_admin').then(r => { isAdmin = r.data === true; });
+    await refreshAdmin();
     const b = await sb.from('blocks').select('blocked');
     blockedIds = new Set((b.data || []).map(r => r.blocked));
   } catch (e) {
@@ -476,6 +476,19 @@ function goHome() {
 $('connectBtn').onclick = () => showPeople();
 $('friendsBtn').onclick = showFriends;
 $('friendsBack').onclick = goHome;
+async function refreshAdmin() {
+  isAdmin = false; $('adminHomeBtn').classList.add('hidden');
+  if (!sb || !me) return false;
+  const { data, error } = await sb.rpc('am_i_admin');
+  isAdmin = !error && data === true;
+  $('adminHomeBtn').classList.toggle('hidden', !isAdmin);
+  return isAdmin;
+}
+$('adminHomeBtn').onclick = async () => {
+  if (await refreshAdmin()) showAdmin('reports');
+  else toast('運営権限を確認できませんでした');
+};
+
 // ---- 運営メニュー（admins に登録されたアカウントだけ。サーバー側でも確認している） ----
 const REASON = { minor: '18歳未満の疑い', harassment: '不快な行為', dating: '出会い・連絡先', profile: 'プロフィール', contact: '連絡先', '': '理由なし' };
 const fmt = t => new Date(t).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -774,7 +787,7 @@ $('profForm').onsubmit = async e => {
   myProfile = { ...(myProfile || {}), id: me, ...row };
   if ('avatar' in row && oldAvatar && oldAvatar !== row.avatar) sb.storage.from('avatars').remove([oldAvatar]);
   store.photo = pfPhoto?.startsWith('data:image/') ? pfPhoto : null; save();
-  if (first) sb.rpc('am_i_admin').then(r => { isAdmin = r.data === true; });
+  if (first) await refreshAdmin();
   goHome(); toast(first ? 'ようこそ、' + name + 'さん' : 'プロフィールを保存しました');
 };
 $('profBack').onclick = goHome;
