@@ -656,3 +656,102 @@ begin
 end $$;
 revoke all on function public.admin_support_media_list(text) from public, anon;
 grant execute on function public.admin_support_media_list(text) to authenticated;
+
+
+-- ---------- 話題の部屋（試作） ----------
+-- 部屋の投稿は参加者に表示する。個別メッセージは相互♡の友達に限る。
+create table if not exists private.topic_messages (
+  id bigint generated always as identity primary key,
+  room text not null check (room in ('daily','music','games','books','food','art')),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+create index if not exists topic_messages_room_time on private.topic_messages(room, id desc);
+create index if not exists topic_messages_user_time on private.topic_messages(user_id, created_at desc);
+create table if not exists private.topic_reports (
+  message_id bigint not null references private.topic_messages(id) on delete cascade,
+  reporter uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (message_id, reporter)
+);
+alter table private.topic_messages enable row level security;
+alter table private.topic_reports enable row level security;
+revoke all on private.topic_messages, private.topic_reports from public, anon, authenticated;
+
+create or replace function public.topic_read(p_room text)
+returns table(id bigint, user_id uuid, name text, color text, avatar text, bio text, body text)
+language sql stable security definer set search_path = '' as $$
+  select q.id, q.user_id, q.name, q.color, q.avatar, q.bio, q.body from (
+    select m.id, m.user_id, p.name, p.color, p.avatar, p.bio, m.body
+    from private.topic_messages m join public.profiles p on p.id = m.user_id
+    where m.room = p_room and auth.uid() is not null
+      and exists (select 1 from public.profiles me where me.id = auth.uid() and not me.suspended)
+      and not p.suspended and not private.is_blocked_between(auth.uid(), m.user_id)
+    order by m.id desc limit 50
+  ) q order by q.id;
+$$;
+
+create or replace function public.topic_send(p_room text, p_body text)
+returns bigint language plpgsql security definer set search_path = '' as $$
+declare u uuid := auth.uid(); msg text := btrim(p_body); result bigint;
+begin
+  if u is null or not exists (select 1 from public.profiles where id = u and not suspended) then
+    raise exception 'not_allowed';
+  end if;
+  if p_room is null or p_room not in ('daily','music','games','books','food','art')
+    or msg is null or char_length(msg) not between 1 and 500 then raise exception 'invalid_message'; end if;
+  if private.minor_text(msg) or msg ~* '(死ね|殺す|くたばれ|まんこ|ちんこ|セックス|sex|fuck|https?://|[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}|0[0-9]{1,4}[- ]?[0-9]{1,4}[- ]?[0-9]{3,4})' then
+    raise exception 'filtered_message';
+  end if;
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(u::text, 0));
+  if (select count(*) from private.topic_messages where user_id = u and created_at > now() - interval '1 minute') >= 20 then
+    raise exception 'rate_limited';
+  end if;
+  insert into private.topic_messages(room, user_id, body) values (p_room, u, msg) returning id into result;
+  return result;
+end $$;
+
+create or replace function public.topic_report(p_message bigint)
+returns void language plpgsql security definer set search_path = '' as $$
+declare u uuid := auth.uid();
+begin
+  if u is null or not exists (select 1 from public.profiles where id = u and not suspended)
+    or not exists (select 1 from private.topic_messages where id = p_message and user_id <> u and not private.is_blocked_between(u, user_id)) then
+    raise exception 'not_allowed';
+  end if;
+  insert into private.topic_reports(message_id, reporter) values (p_message, u) on conflict do nothing;
+end $$;
+
+create or replace function public.topic_admin_reports()
+returns table(message_id bigint, room text, name text, body text)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or not private.is_admin(auth.uid()) then raise exception 'not_allowed'; end if;
+  return query select m.id, m.room, p.name, m.body from private.topic_messages m
+    join public.profiles p on p.id = m.user_id
+    where exists (select 1 from private.topic_reports r where r.message_id = m.id)
+    order by m.id desc limit 100;
+end $$;
+
+create or replace function public.topic_admin_delete(p_message bigint)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or not private.is_admin(auth.uid()) then raise exception 'not_allowed'; end if;
+  delete from private.topic_messages where id = p_message
+    and exists (select 1 from private.topic_reports where message_id = p_message);
+  if not found then raise exception 'not_found'; end if;
+end $$;
+
+revoke all on function public.topic_read(text), public.topic_send(text,text),
+  public.topic_report(bigint), public.topic_admin_reports(), public.topic_admin_delete(bigint)
+  from public, anon;
+grant execute on function public.topic_read(text), public.topic_send(text,text),
+  public.topic_report(bigint), public.topic_admin_reports(), public.topic_admin_delete(bigint)
+  to authenticated;
+
+-- 既存の送信ポリシーに追加する制限。相互♡のない相手への個別送信を拒否する。
+drop policy if exists "messages: friends only" on public.messages;
+create policy "messages: friends only" on public.messages as restrictive
+  for insert to authenticated with check (public.is_friend(to_id));
+-- ---------- 話題の部屋ここまで ----------
