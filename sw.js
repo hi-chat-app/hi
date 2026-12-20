@@ -1,6 +1,6 @@
 // hi! のオフライン対応。画面を直したら VERSION を1つ上げる。
-const VERSION = 'hi-v11';
-const FILES = ['./', './index.html', './manifest.json', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
+const VERSION = 'hi-v12';
+const FILES = ['./', './index.html', './manifest.json', './topics.js', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
