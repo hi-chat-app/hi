@@ -161,7 +161,7 @@ legend,.flabel{font-weight:700;margin-bottom:8px;display:block}
 .list-head{display:flex;align-items:center;gap:12px;margin-bottom:22px}
 .list-head h2{margin:0;font-size:1.4rem}
 .cards{display:flex;flex-direction:column;gap:10px;overflow:auto;flex:1}
-.seg{display:flex;gap:8px;margin:-8px 0 14px}.seg .pill[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:-8px 0 14px}.seg .pill[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
 .adm{border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
 .adm .top{display:flex;align-items:center;gap:10px}.adm .n{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .adm .tag{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--warn-bg);color:var(--warn)}.adm .tag.ok{background:var(--soft);color:var(--green)}
@@ -229,7 +229,7 @@ legend,.flabel{font-weight:700;margin-bottom:8px;display:block}
 </style>
 <section class="view hidden" id="admin">
   <div class="list-head"><button class="pill" id="adminBack">ホーム</button><h2>運営</h2></div>
-  <div class="seg" role="tablist"><button class="pill" id="admTabR" aria-pressed="true">通報</button><button class="pill" id="admTabI" aria-pressed="false">お問い合わせ</button></div>
+  <div class="seg" role="tablist"><button class="pill" id="admTabR" aria-pressed="true">通報</button><button class="pill" id="admTabI" aria-pressed="false">お問い合わせ</button><button class="pill" id="admTabImage" aria-pressed="false">画像</button><button class="pill" id="admTabVideo" aria-pressed="false">動画</button></div>
   <div class="cards" id="adminList"></div>
 </section>
 
@@ -495,9 +495,24 @@ const fmt = t => new Date(t).toLocaleString('ja-JP', { month: 'numeric', day: 'n
 $('adminBack').onclick = goHome;
 $('admTabR').onclick = () => showAdmin('reports');
 $('admTabI').onclick = () => showAdmin('inquiries');
+$('admTabImage').onclick = () => showAdmin('image');
+$('admTabVideo').onclick = () => showAdmin('video');
 async function showAdmin(tab) {
   show('admin'); $('admTabR').setAttribute('aria-pressed', tab === 'reports'); $('admTabI').setAttribute('aria-pressed', tab === 'inquiries');
+  $('admTabImage').setAttribute('aria-pressed', tab === 'image'); $('admTabVideo').setAttribute('aria-pressed', tab === 'video');
   const box = $('adminList'); box.innerHTML = '<p class="empty">読み込み中…</p>';
+  if (tab === 'image' || tab === 'video') {
+    const { data, error } = await sb.rpc('admin_support_media_list', { p_kind: tab });
+    if (error) return box.innerHTML = '<p class="empty">読み込めませんでした</p>';
+    box.replaceChildren();
+    if (!data.length) return box.innerHTML = '<p class="empty">添付はありません</p>';
+    for (const item of data) {
+      const b = document.createElement('button'); b.className = 'card';
+      b.textContent = (tab === 'image' ? '画像' : '動画') + '・' + item.source + '・' + fmt(item.created_at);
+      b.onclick = () => showSupportMedia(item.report_id, item.inquiry_id); box.append(b);
+    }
+    return;
+  }
   if (tab === 'inquiries') {
     const { data, error } = await sb.rpc('admin_inquiries');
     if (error) return box.innerHTML = '<p class="empty">読み込めませんでした</p>';

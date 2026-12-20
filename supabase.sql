@@ -640,3 +640,19 @@ returns table(name text) language sql stable security definer set search_path = 
 $$;
 revoke all on function public.media_to_expire(int,int) from public, anon, authenticated;
 grant execute on function public.media_to_expire(int,int) to service_role;
+
+create or replace function public.admin_support_media_list(p_kind text)
+returns table(report_id bigint, inquiry_id bigint, source text, created_at timestamptz)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not private.is_admin(auth.uid()) then raise exception 'not admin'; end if;
+  if p_kind not in ('image','video') or p_kind is null then raise exception 'invalid kind'; end if;
+  return query select a.report_id, a.inquiry_id, case when a.report_id is not null then '通報' else 'お問い合わせ' end, a.created_at
+  from private.support_attachments a join storage.objects o on o.bucket_id = 'media' and o.name = a.path
+  where a.created_at > now() - interval '3 days'
+    and ((p_kind = 'image' and lower(a.path) ~ '[.](jpg|jpeg|png|webp)$')
+      or (p_kind = 'video' and lower(a.path) ~ '[.](mp4|webm|mov)$'))
+  order by a.created_at desc limit 100;
+end $$;
+revoke all on function public.admin_support_media_list(text) from public, anon;
+grant execute on function public.admin_support_media_list(text) to authenticated;
