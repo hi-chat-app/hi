@@ -403,7 +403,7 @@ async function connect() {
 async function boot() {
   session++; cur = null;
   if (store.ageDenied) { show('denied'); return; }
-  if (!store.ageOk) { fillBday(); $('gateErr').textContent = ''; show('gate'); $('bY').focus(); return; }
+  if (!store.ageOk) { fillBday(); $('gateErr').textContent = ''; show('gate'); return; }
   if (store.terms !== TERMS_V) return askTerms();
   show('loading'); $('loadMsg').textContent = '接続中…';
   try {
@@ -609,16 +609,27 @@ $('settingsBtn').onclick = () => openD('見やすさの設定', '<p>設定はこ
 ]);
 function confirmWipe() {
   setD('<p>プロフィール、送受信したメッセージ、♡、ブロックをサーバーから削除し、この端末の設定も消去します。この操作は取り消せません。</p>', [
-    ['すべて削除', 'danger', async () => {
-      try { if (sb && me) { if (myProfile?.avatar) await sb.storage.from('avatars').remove([myProfile.avatar]); await sb.from('profiles').delete().eq('id', me); await sb.auth.signOut(); } } catch {}
-      try { localStorage.removeItem(KEY); } catch {}
-      location.reload();
+    ['すべて削除', 'danger', async btn => {
+      btn.disabled = true;
+      try {
+        if (!sb || !me) throw new Error('接続できませんでした');
+        const { data, error } = await sb.functions.invoke('delete-account');
+        if (error || !data?.ok) throw new Error('削除できませんでした');
+        try { await sb.auth.signOut({ scope: 'local' }); } catch {}
+        try {
+          localStorage.removeItem(KEY);
+          localStorage.removeItem('sb-' + new URL(CFG.url).hostname.split('.')[0] + '-auth-token');
+        } catch {}
+        location.reload();
+      } catch {
+        setD('<p>削除を完了できませんでした。通信を確認して、もう一度お試しください。</p>', [['戻る', '', closeD]]);
+      }
     }],
     ['やめる', '', closeD]
   ]);
 }
 // ---- 利用規約・プライバシーポリシー・お問い合わせ ----
-const TERMS_V = '2026-12-20-1';
+const TERMS_V = '2026-12-20-2';
 const DOCS = {
   terms: ['利用規約', `
 <p>この利用規約（以下「本規約」）は、hi!（以下「本サービス」）の運営者（以下「運営者」）が提供する本サービスの利用条件を定めるものです。利用者は、本規約に同意のうえ本サービスを利用するものとします。</p>
@@ -643,8 +654,8 @@ const DOCS = {
 <h3>第3条（第三者提供）</h3><p>運営者は、法令に基づく場合を除き、本人の同意なく個人情報を第三者に提供しません。</p>
 <h3>第4条（データの保管場所と外部サービス）</h3><p>運営者は、本サービスの提供にあたり、次の外部サービスを利用しています。</p>
 <ul><li><b>Supabase</b>（Supabase, Inc.／米国）：データの保管。データは日本（東京）のサーバーに保存されます。</li><li><b>GitHub Pages</b>（GitHub, Inc.／米国）：ウェブ版の画面の配信。</li><li><b>Google Fonts</b>（Google LLC／米国）：文字の表示。読み込みの際、IPアドレスおよびブラウザ情報が同社に送信されます。</li></ul>
-<h3>第5条（安全管理措置）</h3><ul><li>利用者ごとのアクセス制限により、会話は当事者の2名のみが閲覧できるよう管理しています。</li><li>通信は暗号化（HTTPS）しています。</li><li>写真・動画・音声は非公開の領域に保存し、送信から3日経過後、順次自動で削除します。</li><li>外的環境の把握：上記の外部サービスの提供事業者は米国に所在するため、米国の個人情報の保護に関する制度を把握したうえで、上記の措置を講じています。</li></ul>
-<h3>第6条（メッセージの確認）</h3><p>運営者は、通常、利用者のメッセージを閲覧しません。通報があった場合に限り、通報者と被通報者との間のやりとりを確認することがあります。利用者は、通報を行うことにより、これに同意したものとみなします。</p>
+<h3>第5条（安全管理措置）</h3><ul><li>会話は当事者のアクセスを基本とし、通報対応など安全確保に必要な範囲で運営者が確認することがあります。</li><li>通信は暗号化（HTTPS）しています。</li><li>写真・動画・音声のメッセージは非公開の領域に保存し、送信から3日経過後、順次自動で削除します。</li><li>外的環境の把握：上記の外部サービスの提供事業者は米国に所在するため、米国の個人情報の保護に関する制度を把握したうえで、上記の措置を講じています。</li></ul>
+<h3>第6条（メッセージの確認）</h3><p>運営者は、通報対応や安全確保のため、通報者と被通報者とのやりとりを確認することがあります。通報やお問い合わせに添付された画像・動画も、対応のために確認することがあります。</p>
 <h3>第7条（保存期間）</h3><ul><li>写真・動画・音声（通報・お問い合わせの添付を含む）：送信から3日間</li><li>その他の情報：アカウントの削除まで</li></ul>
 <h3>第8条（開示・訂正・削除等）</h3><p>プロフィールは、利用者自身で訂正できます。アカウントおよび関連データは、「見やすさ」の「アカウントを削除」から直ちに削除できます。その他、保有個人データの開示等のご請求は、お問い合わせ窓口までご連絡ください。</p>
 <h3>第9条（本ポリシーの変更）</h3><p>運営者は、必要に応じて本ポリシーを変更できます。重要な変更を行う場合は、本サービス内で通知します。</p>
@@ -661,7 +672,7 @@ document.addEventListener('click', e => {
 let termsPending = false;
 function askTerms() {
   termsPending = true;
-  openD('利用規約への同意', '<p><button type="button" class="link" data-doc="terms">利用規約</button>と<button type="button" class="link" data-doc="privacy">プライバシーポリシー</button>を改定しました。</p><p><b>18歳未満の方は利用できません。出会い・交際目的の利用は禁止です。</b>違反した場合は利用を停止します。</p>',
+  openD('利用規約への同意', '<p><button type="button" class="link" data-doc="terms">利用規約</button>をご確認ください。<button type="button" class="link" data-doc="privacy">プライバシーポリシー</button>を更新しました。</p><p><b>18歳未満の方は利用できません。出会い・交際目的の利用は禁止です。</b>違反した場合は利用を停止します。</p>',
     [['同意する', 'go', () => { termsPending = false; store.terms = TERMS_V; save(); closeD(); boot(); }]]);
 }
 dlg.addEventListener('cancel', e => { if (termsPending) e.preventDefault(); });
