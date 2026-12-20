@@ -565,3 +565,78 @@ begin
 end $$;
 revoke all on function public.admin_finish_media_removal(uuid, uuid, uuid, bigint, text) from public, anon, authenticated;
 grant execute on function public.admin_finish_media_removal(uuid, uuid, uuid, bigint, text) to service_role;
+
+-- ---- 通報・お問い合わせへの添付 ----
+create table if not exists private.support_attachments (
+  path text primary key,
+  owner_id uuid not null,
+  report_id bigint references public.reports(id) on delete cascade,
+  inquiry_id bigint references public.inquiries(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  check ((report_id is null) <> (inquiry_id is null))
+);
+alter table private.support_attachments enable row level security;
+revoke all on private.support_attachments from public, anon, authenticated;
+update storage.buckets set allowed_mime_types = array_append(allowed_mime_types, 'image/png')
+ where id = 'media' and not ('image/png' = any(allowed_mime_types));
+
+create or replace function private.link_support_media(p_path text, p_report bigint, p_inquiry bigint)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or split_part(p_path, '/', 1) <> auth.uid()::text
+     or not exists (select 1 from storage.objects o where o.bucket_id = 'media' and o.name = p_path
+       and o.created_at > now() - interval '1 day') then raise exception 'invalid attachment'; end if;
+  insert into private.support_attachments(path, owner_id, report_id, inquiry_id)
+    values (p_path, auth.uid(), p_report, p_inquiry);
+end $$;
+revoke all on function private.link_support_media(text,bigint,bigint) from public, anon, authenticated;
+
+create or replace function public.attach_report_media(p_reported uuid, p_path text)
+returns void language plpgsql security definer set search_path = '' as $$
+declare rid bigint;
+begin
+  select id into rid from public.reports where reporter = auth.uid() and reported = p_reported;
+  if rid is null then raise exception 'no report'; end if;
+  perform private.link_support_media(p_path, rid, null);
+end $$;
+create or replace function public.submit_inquiry_media(p_body text, p_path text)
+returns void language plpgsql security definer set search_path = '' as $$
+declare iid bigint;
+begin
+  if auth.uid() is null or not private.inquiry_ok(auth.uid()) then raise exception 'not allowed'; end if;
+  insert into public.inquiries(from_id, body) values (auth.uid(), p_body) returning id into iid;
+  perform private.link_support_media(p_path, null, iid);
+end $$;
+create or replace function public.admin_support_media(p_report bigint, p_inquiry bigint)
+returns table(path text) language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not private.is_admin(auth.uid()) then raise exception 'not admin'; end if;
+  return query select a.path from private.support_attachments a
+    where ((p_report is not null and a.report_id = p_report) or (p_inquiry is not null and a.inquiry_id = p_inquiry))
+      and a.created_at > now() - interval '3 days'
+      and exists (select 1 from storage.objects o where o.bucket_id = 'media' and o.name = a.path);
+end $$;
+create or replace function private.is_support_media(p_path text)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select private.is_admin(auth.uid()) and exists
+    (select 1 from private.support_attachments a where a.path = p_path);
+$$;
+revoke all on function private.is_support_media(text) from public, anon;
+grant execute on function private.is_support_media(text) to authenticated;
+drop policy if exists "support media admin read" on storage.objects;
+create policy "support media admin read" on storage.objects for select to authenticated
+ using (bucket_id = 'media' and private.is_support_media(name));
+revoke all on function public.attach_report_media(uuid,text), public.submit_inquiry_media(text,text), public.admin_support_media(bigint,bigint) from public, anon;
+grant execute on function public.attach_report_media(uuid,text), public.submit_inquiry_media(text,text), public.admin_support_media(bigint,bigint) to authenticated;
+
+create or replace function public.media_to_expire(p_days int default 3, p_limit int default 500)
+returns table(name text) language sql stable security definer set search_path = '' as $$
+  select o.name from storage.objects o where o.bucket_id = 'media' and (
+    o.created_at < now() - make_interval(days => p_days)
+    or (o.created_at < now() - interval '1 day'
+      and not exists (select 1 from public.messages m where m.media_path = o.name)
+      and not exists (select 1 from private.support_attachments a where a.path = o.name))
+  ) order by o.created_at limit least(greatest(p_limit, 1), 1000);
+$$;
+revoke all on function public.media_to_expire(int,int) from public, anon, authenticated;
+grant execute on function public.media_to_expire(int,int) to service_role;
