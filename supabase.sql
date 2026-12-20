@@ -519,3 +519,49 @@ language plpgsql set search_path = public, private as $$ begin new.gender := nul
 drop trigger if exists profiles_drop_gender on public.profiles;
 create trigger profiles_drop_gender before insert or update on public.profiles for each row execute function private.drop_gender();
 revoke all on function private.drop_gender() from public, anon, authenticated;
+
+-- ---- 通報されたメディアの確認・削除 ----
+create table if not exists private.media_moderation_log (
+  message_id bigint primary key,
+  admin_id uuid not null,
+  removed_at timestamptz not null default now()
+);
+alter table private.media_moderation_log enable row level security;
+revoke all on private.media_moderation_log from public, anon, authenticated;
+
+create or replace function public.admin_media_info(p_reporter uuid, p_reported uuid, p_message bigint)
+returns table (media_path text, kind text)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not private.is_admin(auth.uid()) then raise exception 'not admin'; end if;
+  if not exists (select 1 from public.reports r where r.reporter = p_reporter and r.reported = p_reported) then
+    raise exception 'no report';
+  end if;
+  return query select m.media_path, m.kind from public.messages m
+  where m.id = p_message and not m.unsent and m.kind in ('photo','video','voice')
+    and m.media_path is not null
+    and ((m.from_id = p_reporter and m.to_id = p_reported) or (m.from_id = p_reported and m.to_id = p_reporter))
+    and not exists (select 1 from public.messages other where other.media_path = m.media_path and other.id <> m.id);
+end $$;
+revoke all on function public.admin_media_info(uuid, uuid, bigint) from public, anon;
+grant execute on function public.admin_media_info(uuid, uuid, bigint) to authenticated;
+
+-- Storage API で消した後に、表示と操作記録を更新する。サーバー専用。
+create or replace function public.admin_finish_media_removal(p_admin uuid, p_reporter uuid, p_reported uuid, p_message bigint, p_path text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.is_admin(p_admin) then raise exception 'not admin'; end if;
+  if not exists (select 1 from public.reports r where r.reporter = p_reporter and r.reported = p_reported) then
+    raise exception 'no report';
+  end if;
+  update public.messages m set body = '（運営により削除されました）', kind = 'text', media_path = null, media_size = null
+  where m.id = p_message and m.media_path = p_path and not m.unsent and m.kind in ('photo','video','voice')
+    and ((m.from_id = p_reporter and m.to_id = p_reported) or (m.from_id = p_reported and m.to_id = p_reporter))
+    and not exists (select 1 from public.messages other where other.media_path = m.media_path and other.id <> m.id);
+  if not found then return false; end if;
+  insert into private.media_moderation_log(message_id, admin_id) values (p_message, p_admin)
+    on conflict (message_id) do nothing;
+  return true;
+end $$;
+revoke all on function public.admin_finish_media_removal(uuid, uuid, uuid, bigint, text) from public, anon, authenticated;
+grant execute on function public.admin_finish_media_removal(uuid, uuid, uuid, bigint, text) to service_role;

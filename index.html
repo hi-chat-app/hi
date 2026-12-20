@@ -558,7 +558,12 @@ async function adminConv(u, r) {
   for (const m of data) {
     const d = document.createElement('div'); d.className = 'c' + (m.from_id === u.id ? ' r' : '');
     const who = m.from_id === u.id ? u.name : r.reporter_name;
-    d.textContent = m.unsent ? 'メッセージは取り消されました' : m.kind === 'text' ? m.body : `［${LABEL[m.kind] || m.kind}］`;
+    if (m.unsent) d.textContent = 'メッセージは取り消されました';
+    else if (m.kind === 'text') d.textContent = m.body;
+    else if (LABEL[m.kind] && !m.body.includes('消えました')) {
+      const b = document.createElement('button'); b.className = 'pill'; b.textContent = LABEL[m.kind] + 'を確認';
+      b.onclick = () => adminMediaPreview(u, r, m); d.append(b);
+    } else d.textContent = m.body;
     const sm = document.createElement('small'); sm.textContent = `${who}・${fmt(m.created_at)}`; d.prepend(sm); c.append(d);
   }
   $('dlgBody').replaceChildren(Object.assign(document.createElement('p'), { className: 'meta', textContent: '赤は通報された側のメッセージです。' }), c);
@@ -1083,6 +1088,49 @@ $('reportBtn').onclick = () => {
 
 // ---- 写真・動画（15秒まで）・声（友達だけ）。端末の中で軽くしてから送る ----
 const PHOTO_MAX = 200 * 1024, MEDIA_MAX = 1024 * 1024, LIMIT = { video: 15, voice: 10 };
+async function adminMediaPreview(u, r, m) {
+  const title = (LABEL[m.kind] || 'メディア') + 'を確認';
+  const back = () => adminConv(u, r);
+  $('dlgTitle').textContent = title;
+  setD('<p class="meta">読み込み中…</p>', [['もどる', '', back], ['とじる', '', closeD]]);
+  const call = action => sb.functions.invoke('admin-media', {
+    body: { action, reporter: r.reporter, reported: u.id, message: m.id }
+  });
+  try {
+    const { data, error } = await call('preview');
+    if (error || !data?.url) throw new Error('preview');
+    if (!dlg.open || $('dlgTitle').textContent !== title) return;
+    setD('<div class="preview" id="adminPreview"></div><p class="meta">通報された会話のメディアです。</p>', [
+      ['削除する', 'danger', () => {
+        setD('<p>このメディアを削除します。元に戻せません。</p><p>双方の会話に削除済みと表示されます。</p>', [
+          ['削除を実行', 'danger', async b => {
+            b.disabled = true;
+            try {
+              const result = await call('remove');
+              if (result.error || !result.data?.ok) throw new Error('remove');
+              toast('削除しました'); back();
+            } catch {
+              setD('<p>削除を完了できませんでした。再確認してください。</p>', [
+                ['確認にもどる', '', () => adminMediaPreview(u, r, m)], ['もどる', '', back]
+              ]);
+            }
+          }],
+          ['やめる', '', () => adminMediaPreview(u, r, m)]
+        ]);
+      }],
+      ['もどる', '', back], ['とじる', '', closeD]
+    ]);
+    const tag = { photo: 'img', video: 'video', voice: 'audio' }[m.kind];
+    const media = document.createElement(tag);
+    if (tag === 'img') media.alt = '通報された写真';
+    else { media.controls = true; media.setAttribute('playsinline', ''); }
+    media.src = data.url; $('adminPreview').append(media);
+  } catch {
+    if (dlg.open && $('dlgTitle').textContent === title)
+      setD('<p>表示できませんでした。削除済みの可能性があります。</p>', [['再読み込み', '', () => adminMediaPreview(u, r, m)], ['もどる', '', back]]);
+  }
+}
+
 const LABEL = { photo: '写真', video: '動画', voice: 'ボイス' };
 const toBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
 async function shrinkPhoto(file) {
