@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d1a16" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6dcf2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#24193a" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -286,6 +286,39 @@ dialog p{margin:0 0 10px}
 <dialog id="dlg" aria-labelledby="dlgTitle"><h2 id="dlgTitle"></h2><div id="dlgBody"></div><div class="acts" id="dlgActs"></div></dialog>
 <div class="toast hidden" id="toast" role="status"></div>
 <div class="sr" id="live" aria-live="polite"></div>
+<style id="y2k">
+/* Y2K：ホログラム × パステル */
+:root{--bg:light-dark(#fff8fd,#1d1630);--ink:light-dark(#4a2a5e,#f4ecff);--sub:light-dark(#76568a,#cdbbe0);--green:light-dark(#9a3ccf,#dcb0ff);--on-green:#fff;--soft:light-dark(#fff0f8,#2b2144);--line:light-dark(#ecd3f3,#4b3b66);--warn:light-dark(#b0306f,#ffa3cf);--warn-bg:light-dark(#ffe6f2,#3a1d33);
+  --holo:linear-gradient(135deg,#ffd6ec 0%,#e3d4ff 35%,#c9ecff 68%,#fff1c9 100%);--holo-dark:linear-gradient(135deg,#2b1838 0%,#1d1b3c 50%,#13283a 100%);
+  --candy:linear-gradient(100deg,#ff8fd0 0%,#c09cff 50%,#7fd6ff 100%);--glass:light-dark(rgba(255,255,255,.72),rgba(255,255,255,.08));--rim:light-dark(#fff,rgba(255,255,255,.22))}
+html.contrast{--ink:light-dark(#2a0f3a,#fff);--sub:light-dark(#3d2050,#eee);--green:light-dark(#6a1fa0,#f0d4ff);--line:light-dark(#6a1fa0,#e8ccff)}
+html{background:var(--holo);min-height:100%}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]){background:var(--holo-dark)}}
+html[data-theme=dark]{background:var(--holo-dark)}
+body{background:transparent}
+.logo{background:linear-gradient(90deg,#ff6fc2,#a77dff 35%,#5fcfff 68%,#ffcf5c);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px var(--rim);filter:drop-shadow(0 4px 10px rgba(167,125,255,.45));padding:0 .08em}
+.hero{position:relative}
+.hero::before,.hero::after{content:"✦";position:absolute;color:#fff;text-shadow:0 0 8px #fff,0 0 16px #e0b8ff;pointer-events:none;animation:twinkle 2.6s ease-in-out infinite}
+.hero::before{top:12%;left:8%;font-size:1.4rem}
+.hero::after{top:30%;right:6%;font-size:1.9rem;animation-delay:1.3s}
+.hero h1::after{content:" ✧";color:#c08cff}
+@keyframes twinkle{0%,100%{opacity:.35;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(20deg)}}
+.primary{background:var(--candy);color:#fff;border:2px solid var(--rim);text-shadow:0 1px 3px rgba(110,40,150,.45);box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -6px 12px rgba(120,60,200,.18),0 8px 22px rgba(176,120,255,.42)}
+.primary:active{transform:scale(.97);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 4px 12px rgba(176,120,255,.35)}
+.pill{background:var(--glass);border:1.5px solid var(--rim);box-shadow:0 2px 8px rgba(176,120,255,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pill.danger{background:var(--warn-bg)}
+.r18{background:var(--glass);border:1.5px solid var(--rim)}
+.b{background:var(--glass);border:1px solid var(--rim);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.b.me{background:var(--candy);border:1.5px solid var(--rim);text-shadow:0 1px 2px rgba(110,40,150,.35)}
+.prow{border-bottom-color:var(--rim)}
+dialog{border:2px solid var(--rim);box-shadow:0 16px 48px rgba(150,90,220,.35)}
+dialog::backdrop{background:rgba(120,70,170,.25);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+input[type=text],input:not([type]),textarea,select{background:var(--glass)}
+.avatar{box-shadow:0 0 0 2px var(--rim),0 3px 8px rgba(160,110,230,.3)}
+.send{background:var(--candy);border:1.5px solid var(--rim);text-shadow:0 1px 2px rgba(110,40,150,.4);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 4px 12px rgba(176,120,255,.35)}
+.toast{border:1.5px solid var(--rim);box-shadow:0 8px 24px rgba(150,90,220,.35)}
+.hero::before,.hero::after{color:light-dark(#fff,#f3e0ff);text-shadow:0 0 6px #fff,0 0 14px #c99bff,0 0 2px #b98cff}
+</style>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <input type="file" id="filePick" class="hidden" tabindex="-1" aria-hidden="true">
